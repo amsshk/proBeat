@@ -127,7 +127,7 @@ database changes, so no database step is needed.
 ## Not done yet
 
 - MCP and agent access are not exposed in hosted mode.
-- Canvas has no upload button of its own; an image already on the canvas can be
-  connected as the first frame.
+- Canvas shows the price and allows one first-frame image for proGen Video, but
+  video-from-image was browser-tested in Studio only, not from a Canvas image.
 - A failed clip in the middle of a chain keeps the earlier clips' charge (the
   customer sees which clip failed); there's no partial-result download.
