@@ -3,7 +3,9 @@ name: Quality
 on:
   pull_request:
   push:
-    branches: [main]
+    # proGen Flow: also check the fork's progen-flow branch, so heavy builds run on
+    # GitHub instead of the small proGen server.
+    branches: [main, progen-flow]
 
 permissions:
   contents: read
