@@ -20,7 +20,7 @@ browser ── proGen (/flow) ── Ultra / Ultra+? ──no──> upgrade pro
         (own folder: $BEATDESIGN_DATA_DIR/users/<proGen user id>/, own SQLite file)
                 │ Generate
                 ▼
-        proGen /api/flow/{quote,generate,status,result}   (server to server, bearer key)
+        proGen /api/flow/{quote,generate,status,result,reference}   (server to server, bearer key)
         same Director, price, hold and charge as proGen Studio
 ```
 
@@ -33,10 +33,24 @@ browser ── proGen (/flow) ── Ultra / Ultra+? ──no──> upgrade pro
   no customer in the request context, data access fails rather than falling
   back to a shared folder.
 - **Generation.** The only provider is `progen`, with two models: *proGen Image*
-  and *proGen Video* (5–15 s; 480p/720p/1080p shown as quality; 16:9, 9:16,
-  1:1). proGen's Director picks the underlying model from the plan, so customers
-  never see a model or provider name. Flow quotes first and passes the quote as
-  `max_token_spend`, so proGen refuses if the price changed.
+  and *proGen Video* (5, 8, 10, 15, 30, 45 or 60 s; 480p/720p/1080p shown as
+  quality; 16:9, 9:16, 1:1). proGen's Director picks the underlying model from
+  the plan, so customers never see a model or provider name.
+- **Price before Generate.** Studio and Canvas show proGen's price next to
+  Generate (`/progen/quote`, asked from proGen every time; Flow never computes a
+  price). The price shown goes with the request as `progenMaxCredits`; the
+  precheck re-quotes and refuses (409) if the price went up, the same rule as
+  proGen Studio, and the adapter passes it to proGen as `max_token_spend`.
+- **Video from an image.** proGen Video takes one image as its first frame.
+  Studio's image button uploads it into the project; on Generate, Flow sends it
+  to proGen's private reference store (`/api/flow/reference`, JPEG/PNG; other
+  image types are converted to PNG first). proGen Image is prompt-only.
+- **30–60 s videos.** Chained 15 s clips: each clip starts from the previous
+  clip's last frame, Flow stitches them with ffmpeg, and the price is the sum
+  of the clips' prices. The chain's state travels in the generation's task id;
+  each clip start is also recorded on disk and uses a fixed request token, so a
+  repeated poll can never start (or charge) a clip twice. If a clip fails, that
+  clip's credits are returned; earlier clips stay charged.
 - **Hidden in hosted mode:** the BeatAPI key/storage dialog, the GitHub link,
   and AI redo (BeatAPI video-to-video only).
 
@@ -58,7 +72,12 @@ Flow (Node):
 | `BEATDESIGN_DATA_DIR` | root of `template/` and `users/` |
 
 proGen (engine-preview, `progen_flow_bridge.py`): `PROGEN_FLOW_URL`,
-`PROGEN_FLOW_SERVICE_KEY`. The bridge only turns on with `GENERATION_MODE=fake`.
+`PROGEN_FLOW_SERVICE_KEY`, from the environment or, on the live API (which can't
+gain environment variables), the owner-only file `/owner-auth/progen-flow.env`.
+The bridge runs with `GENERATION_MODE=fake` (placeholder renders); with real
+generation it stays off unless the owner sets `PROGEN_FLOW_REAL=1`. In the
+preview, Flow's `PROGEN_FLOW_MOCK_MEDIA=1` also replaces results with labelled
+placeholders.
 
 ## Preview build
 
@@ -67,12 +86,48 @@ isolated preview. Build the app with `VITE_PROGEN_FLOW=1 pnpm build`, create the
 schema template with `BEATDESIGN_DATA_DIR=<dir> pnpm db:push`, then copy
 `.output` and `<dir>/local.db` (as `template.db`) next to the Dockerfile.
 
+## Going live (plan; not done — waits for the owner's go)
+
+Preconditions: the email sign-up release (`release-20261209-signup`) is live, so
+proGen already has the inert bridge; a Flow hostname (for example
+`flow.ezdevsoft.net`) is added to the existing Cloudflare tunnel; the owner
+decides whether Flow opens while proGen generation is still simulated (then
+customers get placeholder renders, charged 0) or waits for real generation.
+
+1. Build: in the capped tools container, `VITE_PROGEN_FLOW=1 pnpm build` at the
+   released commit, `pnpm db:push` into a fresh folder for `template.db`, then
+   `docker build -t progen-flow:<commit> progen/preview` (same Dockerfile).
+2. Keys (owner-only files, mode 600, generated inside a container, never printed):
+   `/root/progen-password-store/progen-flow.env` for proGen (`PROGEN_FLOW_URL`,
+   `PROGEN_FLOW_SERVICE_KEY`) and a Flow env file with the same service key plus
+   `PROGEN_FLOW_COOKIE_KEY`.
+3. proGen: install the current `progen_flow_bridge.py` (+ `progen_settings.py`
+   if the Stripe release isn't live yet) into `full-site`, back up the replaced
+   file, `docker restart` the API (no recreate). Check `/flow`: Ultra/Ultra+ get
+   the Open button, other plans the upgrade prompt.
+4. Flow: `docker run -d --name progen-flow-live --network progen-robotron-test_default
+   --memory 700m --memory-swap 1400m -v progen-flow-data:/data --env-file <flow env>
+   -e PROGEN_FLOW_PUBLIC_ORIGIN=https://flow.ezdevsoft.net
+   -e PROGEN_PUBLIC_ORIGIN=https://gen.ezdevsoft.net
+   -e PROGEN_API_ORIGIN=https://gen.ezdevsoft.net progen-flow:<commit>`
+   (no `PROGEN_FLOW_MOCK_MEDIA` on live; with simulated generation the bridge
+   marks results `simulated` and Flow shows placeholders by itself). For real
+   results, set `PROGEN_FLOW_MEDIA_HOSTS` to the R2 host of proGen's signed links.
+5. Tunnel: route `flow.ezdevsoft.net` to `http://progen-flow-live:3020`.
+6. Smoke test with a real Ultra account and a lower-plan account: entry ticket,
+   upgrade prompt, a 5 s video, a video from an image, a 30 s chain, header
+   credits, sign-out.
+
+Rollback: remove the tunnel route and `docker rm -f progen-flow-live` (customer
+data stays in the `progen-flow-data` volume); remove
+`/root/progen-password-store/progen-flow.env` and restart the API, which turns the
+bridge off and brings back proGen's old `/flow` page. Nothing in proGen's
+database changes, so no database step is needed.
+
 ## Not done yet
 
-- Reference images and videos (image-to-video) need an upload path into proGen;
-  the proGen models are prompt-only for now.
-- Flow doesn't show the credit quote before Generate; the price is only checked
-  server-side. proGen Studio shows it first.
 - MCP and agent access are not exposed in hosted mode.
-- Going live needs proGen's real generation mode. Today the bridge refuses to
-  start outside fake mode.
+- Canvas has no upload button of its own; an image already on the canvas can be
+  connected as the first frame.
+- A failed clip in the middle of a chain keeps the earlier clips' charge (the
+  customer sees which clip failed); there's no partial-result download.
