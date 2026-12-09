@@ -1002,5 +1002,10 @@
   "progen.account.plan": "{plan} プラン",
   "progen.account.backToProgen": "proGen に戻る",
   "progen.account.signOut": "Flow からサインアウト",
-  "progen.account.label": "あなたの proGen アカウント"
+  "progen.account.label": "あなたの proGen アカウント",
+  "progen.price.credits": "{count} クレジット",
+  "progen.price.clips": "{clips} クリップ · {count} クレジット",
+  "progen.price.loading": "価格を確認中…",
+  "progen.price.unavailable": "価格がまだありません",
+  "progen.price.hint": "この設定での proGen の価格です。生成を押すと再確認されます。"
 }

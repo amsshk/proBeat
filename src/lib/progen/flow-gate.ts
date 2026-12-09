@@ -80,6 +80,22 @@ export async function gateFlowRequest(request: Request): Promise<FlowGateResult>
         : json(403, { error: 'Flow is included with Ultra and Ultra+.', code: 'PROGEN_PLAN_REQUIRED' }),
     };
   }
+  if (pathname === '/progen/quote') {
+    // The price shown before Generate. Read-only; proGen decides the number.
+    const query = new URL(request.url).searchParams;
+    try {
+      const { quoteProgen } = await import('./progen-quote');
+      const quote = await quoteProgen(userId, query.get('model') ?? '', {
+        aspect_ratio: query.get('aspect') ?? undefined,
+        wmDuration: query.get('duration') ?? undefined,
+        wmOutputQuality: query.get('quality') ?? undefined,
+        ...(query.get('ref') === '1' ? { image_urls: ['https://reference.invalid/quote.png'] } : {}),
+      });
+      return { response: json(200, quote) };
+    } catch (error) {
+      return { response: json(error instanceof ProgenServiceError ? 502 : 400, { error: error instanceof Error ? error.message : 'No price.' }) };
+    }
+  }
   if (pathname === '/progen/me') {
     return {
       response: json(200, {

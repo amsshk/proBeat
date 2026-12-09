@@ -36,7 +36,7 @@ export const createLocalProviderAssetId = (
     .digest('hex');
 
 const filenameFromUrl = (url: string, type: AssetType) => {
-  if (url.startsWith('data:')) return type === 'video' ? 'generated-video.mp4' : 'generated-image.png';
+  if (url.startsWith('data:') || url.startsWith('progen-local:')) return type === 'video' ? 'generated-video.mp4' : 'generated-image.png';
   try {
     const filename = decodeURIComponent(
       new URL(url).pathname.split('/').pop() || ''
@@ -142,9 +142,11 @@ export async function persistEffectOutputIfNeeded({
     if (!isOfficialBeatApiMediaUrl(url) && !isApprovedProgenMediaUrl(url)) {
       throw new Error('Generated media URL is not an approved provider asset');
     }
-    const response = await fetch(url, {
-      signal: AbortSignal.timeout(LOCAL_MEDIA_DOWNLOAD_TIMEOUT_MS),
-    });
+    const response = url.startsWith('progen-local:')
+      ? new Response(await (await import('@/core/adapters/progen-media-work')).takeStitched(url), { headers: { 'content-type': 'video/mp4' } })
+      : await fetch(url, {
+          signal: AbortSignal.timeout(LOCAL_MEDIA_DOWNLOAD_TIMEOUT_MS),
+        });
     if (!response.ok) {
       throw new Error(`Failed to save generated media locally (${response.status})`);
     }

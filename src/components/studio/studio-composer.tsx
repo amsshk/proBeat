@@ -1,3 +1,4 @@
+import { ProgenPrice } from '@/components/progen/progen-price';
 import {
   ArrowUp,
   Film,
@@ -53,6 +54,7 @@ export function StudioComposer({
   onGenerate,
   referenceUrls = [],
   onRemoveReference,
+  onReferenceFileSelect,
 }: {
   draft: CanvasGenerationCard;
   media: StudioMedia;
@@ -71,11 +73,14 @@ export function StudioComposer({
   onGenerate: () => void;
   referenceUrls?: string[];
   onRemoveReference?: (url: string) => void;
+  /** Hosted proGen Flow: an image picked as the video's first frame. */
+  onReferenceFileSelect?: (file: File) => void;
 }) {
   const labels = useCanvasComposerLabels();
   const t = useTranslations('AppShell.studio.analysis');
   const studioT = useTranslations('AppShell.studio');
   const analysisFileInputRef = useRef<HTMLInputElement | null>(null);
+  const referenceFileInputRef = useRef<HTMLInputElement | null>(null);
   const parameterPickerRef = useRef<HTMLDivElement | null>(null);
   const [isParameterOpen, setIsParameterOpen] = useState(false);
   const isAnalysis = media === 'analysis';
@@ -85,6 +90,9 @@ export function StudioComposer({
   const promptRequired = getGenerationPromptConstraints({
     modelId: isAnalysis ? 'video-analysis' : selectedModel?.id,
   }).required;
+  // proGen Video takes one image, used as the first frame. proGen Image takes none.
+  const canUploadReference =
+    !!onReferenceFileSelect && selectedModel?.id === 'progen-video' && referenceUrls.length === 0;
   const selectedModeOptions = selectedModel?.modeOptions ?? [];
   const selectedVariantOptions = selectedModel?.variantOptions ?? [];
   const selectedQualityOptions = selectedModel?.qualityOptions ?? [];
@@ -203,9 +211,10 @@ export function StudioComposer({
           <button
             type="button"
             aria-label={isAnalysis ? t('uploadVideo') : labels.uploadImageLabel}
-            title={isAnalysis ? t('uploadVideo') : t('referenceUploadSoon')}
+            title={isAnalysis ? t('uploadVideo') : canUploadReference ? labels.uploadImageLabel : t('referenceUploadSoon')}
             onClick={() => {
               if (isAnalysis) analysisFileInputRef.current?.click();
+              else if (canUploadReference) referenceFileInputRef.current?.click();
             }}
             className="absolute left-0 top-0 z-10 flex size-9 rotate-[-5deg] items-center justify-center rounded-[10px] border border-dashed border-white/[0.13] bg-white/[0.03] text-[var(--beat-text-2)] shadow-[0_8px_20px_rgba(0,0,0,0.24)] transition hover:border-white/25 hover:bg-white/[0.06]"
           >
@@ -226,6 +235,20 @@ export function StudioComposer({
               event.currentTarget.value = '';
             }}
           />
+          {canUploadReference ? (
+            <input
+              ref={referenceFileInputRef}
+              type="file"
+              accept="image/png,image/jpeg,image/webp"
+              className="hidden"
+              data-progen-reference-input=""
+              onChange={(event) => {
+                const file = event.target.files?.[0];
+                if (file) onReferenceFileSelect?.(file);
+                event.currentTarget.value = '';
+              }}
+            />
+          ) : null}
           <textarea
             value={draft.prompt}
             onChange={(event) =>
@@ -398,6 +421,15 @@ export function StudioComposer({
             >
               {promptCharacterCount}/{promptCharacterLimit}
             </span>
+            {!isAnalysis ? (
+              <ProgenPrice
+                modelId={selectedModel?.id}
+                duration={draft.duration}
+                outputQuality={draft.outputQuality}
+                aspectRatio={draft.aspectRatio}
+                hasReference={referenceUrls.length > 0}
+              />
+            ) : null}
             <button
               type="button"
               onClick={onGenerate}

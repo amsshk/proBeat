@@ -56,7 +56,8 @@ async function syncGenerationOnce({
     generationId: wmTaskId,
     previousOutput: generation.output,
     providerStatus: provider.status,
-    providerTaskId: generation.providerTaskId,
+    // A proGen Flow chain moves forward by returning a new task id on each poll; keep it.
+    providerTaskId: nextProgenTaskId(provider.output) ?? generation.providerTaskId,
     providerOutput: provider.output,
     providerError: provider.error ?? null,
   });
@@ -87,6 +88,11 @@ async function syncGenerationOnce({
           : generation.providerTaskId,
     },
   };
+}
+
+function nextProgenTaskId(output: unknown) {
+  const taskId = output && typeof output === 'object' ? (output as { taskId?: unknown }).taskId : null;
+  return typeof taskId === 'string' && taskId.startsWith('progen:') ? taskId : null;
 }
 
 const inFlight = new Map<string, ReturnType<typeof syncGenerationOnce>>();

@@ -9,6 +9,8 @@ const MOCK = /^data:(image\/png|video\/mp4);base64,[A-Za-z0-9+/]+=*$/;
  */
 export function isApprovedProgenMediaUrl(url: string): boolean {
   if (!isProgenFlow()) return false;
+  // A chain Flow stitched itself, waiting in the customer's own folder.
+  if (url.startsWith('progen-local:')) return /^progen-local:stitched-[0-9a-f-]{36}\.mp4$/.test(url);
   if (url.startsWith('data:')) return process.env.PROGEN_FLOW_MOCK_MEDIA === '1' && MOCK.test(url);
   try {
     const parsed = new URL(url);

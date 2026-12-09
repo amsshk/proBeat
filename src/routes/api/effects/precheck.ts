@@ -4,6 +4,7 @@ import { createAssetFirstGenerationIntent } from '@/core/generation-providers/su
 import { expireGenerationUploadIntents, GenerationIntentQuotaError } from '@/core/effects/generation-upload-intent';
 import { enforceMinIntervalRateLimit } from '@/lib/rate-limit';
 import { validateTrustedWorkspaceJsonMutation } from '@/lib/trusted-local-request';
+import { isProgenFlow } from '@/lib/progen/flow-config';
 import {
   MAX_WORKSPACE_JSON_REQUEST_BYTES,
   readRequestJsonWithLimit,
@@ -30,6 +31,23 @@ async function POST({ request }: { request: Request }) {
       includeCookie: false,
     });
     if (limited) return limited;
+    if (isProgenFlow()) {
+      // Same rule as proGen Studio: the customer saw this price (or more) before Generate.
+      const { assertProgenPrice, ProgenPriceError } = await import('@/lib/progen/progen-quote');
+      const { requireFlowUserId } = await import('@/lib/progen/flow-user');
+      try {
+        await assertProgenPrice(requireFlowUserId(), generation.modelId, {
+          ...generation.parameters,
+          prompt: generation.prompt,
+          ...(generation.references.length ? { image_urls: ['https://reference.invalid/precheck.png'] } : {}),
+        });
+      } catch (error) {
+        if (error instanceof ProgenPriceError) {
+          return Response.json({ error: error.message, code: 'PROGEN_PRICE' }, { status: error.status });
+        }
+        throw error;
+      }
+    }
     await expireGenerationUploadIntents();
     const uploadIntentToken = await createAssetFirstGenerationIntent(generation);
     return Response.json({ success: true, uploadIntentToken });

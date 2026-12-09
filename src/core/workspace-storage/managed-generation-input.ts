@@ -3,6 +3,7 @@ import { DEFAULT_BEATAPI_BASE_URL } from '@/core/beatcanvas/providers/provider-c
 import { uploadBeatApiInputFile } from '@/core/effects/beatapi-input-upload';
 import { validateStorageEndpoint } from '@/core/workspace-storage/endpoint-policy';
 import { S3Provider } from '@/core/workspace-storage/provider/s3';
+import { isProgenFlow } from '@/lib/progen/flow-config';
 import type { StorageConfig } from '@/core/workspace-storage/types';
 
 const BEATAPI_UPLOAD_TYPES = new Set([
@@ -84,6 +85,13 @@ export async function uploadManagedGenerationInput({
         getManagedGenerationInputMaxBytes(contentType) / (1024 * 1024)
       } MB.`
     );
+  }
+
+  if (isProgenFlow()) {
+    // Hosted proGen Flow: references go into proGen's own private reference store.
+    const { uploadReferenceToProgen } = await import('@/lib/progen/progen-reference-upload');
+    const url = await uploadReferenceToProgen({ body, contentType });
+    return { provider: 'progen' as const, bucket: 'progen', key: url, url };
   }
 
   const storageMode =

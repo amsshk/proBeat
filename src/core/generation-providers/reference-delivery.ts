@@ -1,4 +1,5 @@
 import { isPublicHttpMediaUrl } from '@/core/effects/beatapi-media-url';
+import { isProgenFlow } from '@/lib/progen/flow-config';
 
 export type GenerationReferenceAssetDelivery = {
   publicUrl: string;
@@ -9,6 +10,8 @@ export type GenerationReferenceAssetDelivery = {
 export const getProviderGenerationAssetUrl = (
   asset: GenerationReferenceAssetDelivery
 ) => {
+  // proGen result links are signed and expire, so hosted Flow always re-uploads references.
+  if (isProgenFlow()) return null;
   if (
     asset.source !== 'provider' ||
     !asset.metadata ||

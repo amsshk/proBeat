@@ -1002,5 +1002,10 @@
   "progen.account.plan": "{plan} 套餐",
   "progen.account.backToProgen": "返回 proGen",
   "progen.account.signOut": "退出 Flow",
-  "progen.account.label": "你的 proGen 账户"
+  "progen.account.label": "你的 proGen 账户",
+  "progen.price.credits": "{count} 积分",
+  "progen.price.clips": "{clips} 段 · {count} 积分",
+  "progen.price.loading": "正在计价…",
+  "progen.price.unavailable": "暂无价格",
+  "progen.price.hint": "按当前设置的 proGen 价格。点击生成时会再次核对。"
 }

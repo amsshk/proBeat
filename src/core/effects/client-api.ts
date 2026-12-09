@@ -1,3 +1,4 @@
+import { attachShownPrice } from '@/lib/progen/shown-price';
 import {
   WORKSPACE_MUTATION_HEADER,
   WORKSPACE_MUTATION_HEADER_VALUE,
@@ -72,6 +73,8 @@ const safeJson = async <T extends Record<string, unknown>>(
 export const precheckEffect = async (
   payload: BaseEffectPayload
 ): Promise<EffectClientResponse<PrecheckResponse>> => {
+  // Hosted proGen Flow: the price the customer saw goes with the request.
+  attachShownPrice(payload.generation);
   const response = await fetch('/api/effects/precheck', {
     method: 'POST',
     headers: mutationHeaders,
@@ -88,6 +91,7 @@ export const precheckEffect = async (
 export const generateEffect = async (
   payload: BaseEffectPayload
 ): Promise<EffectClientResponse<GenerateResponse>> => {
+  attachShownPrice(payload.generation);
   const response = await fetch('/api/effects/generate', {
     method: 'POST',
     headers: mutationHeaders,

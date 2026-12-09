@@ -1002,5 +1002,10 @@
   "progen.account.plan": "{plan} plan",
   "progen.account.backToProgen": "Back to proGen",
   "progen.account.signOut": "Sign out of Flow",
-  "progen.account.label": "Your proGen account"
+  "progen.account.label": "Your proGen account",
+  "progen.price.credits": "{count} credits",
+  "progen.price.clips": "{clips} clips · {count} credits",
+  "progen.price.loading": "Pricing…",
+  "progen.price.unavailable": "No price yet",
+  "progen.price.hint": "proGen's price for these settings. It's checked again when you press Generate."
 }

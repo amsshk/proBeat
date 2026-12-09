@@ -1,3 +1,4 @@
+import { ProgenPrice } from '@/components/progen/progen-price';
 import { Textarea } from '@/components/ui/textarea';
 import { useTranslations } from '@/core/workspace-lib/shims/next-intl';
 import { cn } from '@/lib/utils';
@@ -328,6 +329,13 @@ export function BeatCanvasComposerShell({
         <div className="flex items-center justify-between gap-2">
           <div className="min-w-0">{children}</div>
 
+          <ProgenPrice
+            modelId={activeDraftCard.modelId}
+            duration={activeDraftCard.duration}
+            outputQuality={activeDraftCard.outputQuality}
+            aspectRatio={activeDraftCard.aspectRatio}
+            hasReference={promptReferences.length > 0}
+          />
           <button
             type="button"
             onClick={() => {

@@ -90,9 +90,10 @@ const firstLastFrameSection = createSection(2, [
 ]);
 
 export const WORKSPACE_MEDIA_SCHEMAS = {
-  // proGen Flow preview: prompt-only. References need a public upload path into proGen first.
+  // proGen Flow: proGen Image is prompt-only (proGen's image model takes no reference).
   'progen-image': { image: emptySection, video: emptySection, audio: emptySection },
-  'progen-video': { image: emptySection, video: emptySection, audio: emptySection },
+  // One reference image: the first frame of the video (video from image).
+  'progen-video': { image: createSection(1, [{ kind: 'first-frame' }]), video: emptySection, audio: emptySection },
   'nano-banana': {
     image: createGenericSection(
       'reference-image',

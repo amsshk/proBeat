@@ -168,3 +168,58 @@ test('only proGen media hosts and preview placeholders are saved into projects',
   assert.equal(isApprovedProgenMediaUrl('data:image/png;base64,iVBORw0KGgo='), false);
   process.env.PROGEN_FLOW_MOCK_MEDIA = '1';
 });
+
+const { planClips, progenPriceKey } = await import('./progen-pricing');
+const { attachShownPrice, rememberShownPrice } = await import('./shown-price');
+const { encodeTask, decodeTask } = await import('../../core/adapters/progen-adapter');
+const { assertProgenPrice, ProgenPriceError } = await import('./progen-quote');
+
+test('long videos are chained 15 s clips; shorter ones are one clip', () => {
+  assert.deepEqual(planClips(5), [5]);
+  assert.deepEqual(planClips(15), [15]);
+  assert.deepEqual(planClips(30), [15, 15]);
+  assert.deepEqual(planClips(45), [15, 15, 15]);
+  assert.deepEqual(planClips(60), [15, 15, 15, 15]);
+});
+
+test('reference image becomes the first frame; proGen Image stays prompt-only', () => {
+  assert.equal(toProgenRequest({ prompt: 'p', image_urls: ['https://r.example/a.png'] }, 'video').image_url, 'https://r.example/a.png');
+  assert.equal('image_url' in toProgenRequest({ prompt: 'p', image_urls: ['https://r.example/a.png'] }, 'image'), false);
+});
+
+test('the price the customer saw goes with Generate, keyed on what changes the price', () => {
+  const key = progenPriceKey({ modelId: 'progen-video', duration: '30s', outputQuality: '720p', hasReference: true });
+  rememberShownPrice(key, 284);
+  const request = { modelId: 'progen-video', references: [{ assetId: 'a' }], parameters: { wmDuration: '30s', wmOutputQuality: '720p', aspect_ratio: '9:16' } as Record<string, unknown> };
+  attachShownPrice(request);
+  assert.equal(request.parameters.progenMaxCredits, 284);
+  const other = { modelId: 'progen-video', references: [], parameters: { wmDuration: '10s', wmOutputQuality: '720p' } as Record<string, unknown> };
+  attachShownPrice(other);
+  assert.equal(other.parameters.progenMaxCredits, undefined, 'no price shown for these settings, so none is sent');
+});
+
+test('precheck refuses a missing price and a price that went up', async () => {
+  globalThis.fetch = (async (input: string | URL | Request) =>
+    String(input).endsWith('/api/flow/quote') ? Response.json({ credits: 142 }) : Response.json({}, { status: 404 })) as typeof fetch;
+  await assert.rejects(assertProgenPrice(USER, 'progen-video', { prompt: 'p', wmDuration: '30s' }), (e: unknown) => e instanceof ProgenPriceError && e.status === 400);
+  await assert.rejects(assertProgenPrice(USER, 'progen-video', { prompt: 'p', wmDuration: '30s', progenMaxCredits: 283 }),
+    (e: unknown) => e instanceof ProgenPriceError && e.status === 409 && /284 credits/.test(e.message));
+  assert.equal((await assertProgenPrice(USER, 'progen-video', { prompt: 'p', wmDuration: '30s', progenMaxCredits: 284 })).credits, 284);
+});
+
+test('a chain keeps its state in the task id', () => {
+  const task = { v: 1 as const, seed: '0bc4733a-9f80-489f-b8be-32e6bff43c13', media: 'video' as const, base: { prompt: 'Ünïcode “quotes”', media: 'video' as const, aspect: '9:16' as const, seconds: 15 },
+    clips: [15, 15], credits: [142, 142], workflows: ['gen-a'], done: [] };
+  const id = encodeTask(task);
+  assert.match(id, /^progen:[A-Za-z0-9_-]+$/);
+  assert.deepEqual(decodeTask(id), task);
+  assert.equal(decodeTask('gen-old-style'), null);
+  const { seed: _seed, ...unseeded } = task;
+  assert.equal(decodeTask(encodeTask(unseeded as never)), null, 'a chain from before clip starts were recorded is never resumed');
+});
+
+test('stitched chains are saved only from the customer folder, by exact name', () => {
+  assert.equal(isApprovedProgenMediaUrl('progen-local:stitched-0bc4733a-9f80-489f-b8be-32e6bff43c13.mp4'), true);
+  assert.equal(isApprovedProgenMediaUrl('progen-local:../../etc/passwd'), false);
+  assert.equal(isApprovedProgenMediaUrl('progen-local:clip-0bc4733a-9f80-489f-b8be-32e6bff43c13.mp4'), false);
+});

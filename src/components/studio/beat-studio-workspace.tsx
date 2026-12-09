@@ -35,6 +35,7 @@ import {
   fetchProjectGenerations,
 } from '@/core/workspace-lib/app/workspace-client-api';
 import { uploadLocalProjectAsset } from '@/core/workspace-lib/app/local-project-asset-client';
+import { isProgenFlow } from '@/lib/progen/flow-config';
 import { parseLocalProjectAssetUrl } from '@/core/projects/local-project-asset-url';
 import { GENERATION_REQUEST_VERSION } from '@/core/commands/generation-contract';
 import { precheckEffect, generateEffect } from '@/core/effects/client-api';
@@ -330,6 +331,18 @@ export function BeatStudioWorkspace({
         }}
         onClearAnalysisFile={() => setAnalysisFile(null)}
         referenceUrls={referenceUrls}
+        onReferenceFileSelect={
+          isProgenFlow()
+            ? (file) => {
+                setError('');
+                uploadLocalProjectAsset({ projectId, file })
+                  .then((asset) => setReferenceUrls([asset.publicUrl]))
+                  .catch((cause: unknown) =>
+                    setError(cause instanceof Error ? cause.message : String(cause))
+                  );
+              }
+            : undefined
+        }
         onRemoveReference={(url) =>
           setReferenceUrls((current) =>
             current.filter((item) => item !== url)

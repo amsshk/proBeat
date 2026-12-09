@@ -40,6 +40,23 @@ export async function progenService<T>(
   return data as T;
 }
 
+/** Upload a reference image (JPEG or PNG) into proGen; returns the image_url proGen generation accepts. */
+export async function uploadProgenReference(userId: string, bytes: Uint8Array, contentType: 'image/png' | 'image/jpeg') {
+  const cfg = getProgenFlowConfig();
+  const response = await fetch(`${cfg.progenApi}/api/flow/reference`, {
+    method: 'POST',
+    headers: { authorization: `Bearer ${cfg.serviceKey}`, 'x-progen-user': userId, 'content-type': contentType },
+    body: new Blob([new Uint8Array(bytes)], { type: contentType }),
+    redirect: 'error',
+    signal: AbortSignal.timeout(60_000),
+  });
+  const data = (await response.json().catch(() => ({}))) as { image_url?: string; error?: string };
+  if (!response.ok || typeof data.image_url !== 'string') {
+    throw new ProgenServiceError(response.status, data.error ?? `proGen answered ${response.status}.`);
+  }
+  return data.image_url;
+}
+
 const accountCache = new Map<string, { at: number; account: ProgenAccount }>();
 const ACCOUNT_TTL_MS = 30_000;
 
