@@ -8,15 +8,18 @@ import { db, getLocalDatabaseUrl } from './index';
 type CommandDatabase = ReturnType<typeof drizzle>;
 // Service reads and writes share this connection; unrelated readers keep the root connection.
 const scope = new AsyncLocalStorage<CommandDatabase>();
-let queue: Promise<unknown> = Promise.resolve();
+// Commands on one database file run one at a time; separate customers' files don't wait on each other.
+const queues = new Map<string, Promise<unknown>>();
 export const currentDatabaseTransaction = () => scope.getStore();
 
 export function withDatabaseTransaction<T>(run: (tx: CommandDatabase) => Promise<T>): Promise<T> {
   const existing = scope.getStore();
   if (existing) return run(existing);
+  const databaseUrl = getLocalDatabaseUrl();
+  const queue = queues.get(databaseUrl) ?? Promise.resolve();
   const next = queue.catch(() => undefined).then(async () => {
     await db(); // Complete additive startup upgrades before opening a command connection.
-    let client = createClient({ url: getLocalDatabaseUrl() });
+    let client = createClient({ url: databaseUrl });
     try {
       await client.execute('PRAGMA busy_timeout = 50');
       for (let attempt = 0; ; attempt++) {
@@ -27,7 +30,7 @@ export function withDatabaseTransaction<T>(run: (tx: CommandDatabase) => Promise
           // Retry with a fresh owned connection, never a detached transaction.
           client.close();
           await delay(50);
-          client = createClient({url: getLocalDatabaseUrl()});
+          client = createClient({url: databaseUrl});
           await client.execute('PRAGMA busy_timeout = 50');
         }
       }
@@ -46,6 +49,6 @@ export function withDatabaseTransaction<T>(run: (tx: CommandDatabase) => Promise
       client.close();
     }
   });
-  queue = next;
+  queues.set(databaseUrl, next);
   return next;
 }

@@ -1,3 +1,8 @@
+> **proGen Flow fork.** This branch is proGen Flow, a modified version of
+> [BeatDesign](https://github.com/BeatAPI/BeatDesign) under the Apache License 2.0.
+> See [NOTICE](NOTICE) for what changed and [docs/PROGEN_FLOW.md](docs/PROGEN_FLOW.md)
+> for running it hosted behind proGen. The upstream README follows unchanged.
+
 <p align="center">
   <img src="./docs/assets/beatdesign-readme-cover-v3.jpg" alt="BeatDesign infinite Canvas and local video Editor" width="100%" />
 </p>

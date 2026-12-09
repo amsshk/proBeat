@@ -13,11 +13,11 @@
   "product.shell.japanese": "日本語",
   "product.shell.terms": "服务条款",
   "product.shell.privacy": "隐私政策",
-  "product.home.eyebrow": "开源 · 本地优先",
-  "product.home.metaTitle": "BeatDesign — 开源 AI 图像与视频创作画布",
-  "product.home.metaDescription": "开源、本地优先的 AI 图像与视频创作画布。",
-  "product.home.titleLine1": "化繁为简，",
-  "product.home.titleLine2": "自由创作。",
+  "product.home.eyebrow": "PROGEN FLOW · ULTRA 专享",
+  "product.home.metaTitle": "proGen Flow — 规划、生成并剪辑多镜头项目",
+  "product.home.metaDescription": "proGen Flow：由 proGen 驱动的多镜头图像与视频项目画布和时间线。",
+  "product.home.titleLine1": "规划每个镜头，",
+  "product.home.titleLine2": "一处完成剪辑。",
   "product.home.prompt": "描述你想创作的图片或视频...",
   "product.home.createInStudio": "进入创作台",
   "product.home.sectionTitle": "选择你的工作空间",
@@ -997,5 +997,10 @@
     "templatePlacementY": "画布 Y 坐标",
     "referenceConsumers": "使用者",
     "referencePosition": "输入 {position}"
-  }
+  },
+  "progen.account.credits": "{count} 积分",
+  "progen.account.plan": "{plan} 套餐",
+  "progen.account.backToProgen": "返回 proGen",
+  "progen.account.signOut": "退出 Flow",
+  "progen.account.label": "你的 proGen 账户"
 }

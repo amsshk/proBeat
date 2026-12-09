@@ -13,11 +13,11 @@
   "product.shell.japanese": "日本語",
   "product.shell.terms": "利用規約",
   "product.shell.privacy": "プライバシー",
-  "product.home.eyebrow": "オープンソース · ローカルファースト",
-  "product.home.metaTitle": "BeatDesign — 画像・動画制作のためのオープンソースAI キャンバス",
-  "product.home.metaDescription": "画像・動画制作のための、オープンソースでローカルファーストなAI キャンバス。",
-  "product.home.titleLine1": "複雑さを打ち破り、",
-  "product.home.titleLine2": "自由にデザイン。",
+  "product.home.eyebrow": "PROGEN FLOW · ULTRA 限定",
+  "product.home.metaTitle": "proGen Flow — マルチショット作品を計画・生成・編集",
+  "product.home.metaDescription": "proGen Flow：proGen が支える、マルチショットの画像・動画プロジェクトのためのキャンバスとタイムライン。",
+  "product.home.titleLine1": "すべてのショットを計画し、",
+  "product.home.titleLine2": "ひとつの場所で編集。",
   "product.home.prompt": "作成したい画像や動画を説明してください...",
   "product.home.createInStudio": "スタジオで作成",
   "product.home.sectionTitle": "ワークスペースを選択",
@@ -997,5 +997,10 @@
     "templatePlacementY": "キャンバス Y",
     "referenceConsumers": "参照先",
     "referencePosition": "入力 {position}"
-  }
+  },
+  "progen.account.credits": "{count} クレジット",
+  "progen.account.plan": "{plan} プラン",
+  "progen.account.backToProgen": "proGen に戻る",
+  "progen.account.signOut": "Flow からサインアウト",
+  "progen.account.label": "あなたの proGen アカウント"
 }

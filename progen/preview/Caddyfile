@@ -1,0 +1,8 @@
+{
+	auto_https off
+	admin off
+}
+https://flow.preview.progen.test:443 {
+	tls /certs/flow.crt /certs/flow.key
+	reverse_proxy progen-pv-flow:3020
+}

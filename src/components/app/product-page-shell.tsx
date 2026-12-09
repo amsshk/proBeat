@@ -3,6 +3,8 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Images, LayoutPanelTop, Scissors, Workflow } from 'lucide-react';
 
 import { WorkspaceApiConfigDialog } from '@/components/app/workspace-api-config-dialog';
+import { ProgenAccountMenu } from '@/components/progen/progen-account-menu';
+import { isProgenFlow } from '@/lib/progen/flow-config';
 import { ProjectSettingsDialog } from './project-settings-dialog';
 import { fetchProjectSettings, saveProjectSettings } from '@/core/workspace-lib/app/project-settings-client';
 import { useQuery } from '@tanstack/react-query';
@@ -205,19 +207,25 @@ export function ProductPageShell({
                 lastPersistedWorkspaceNameRef.current = settings.name;
                 void projectSettings.refetch();
               }} />}
-              <WorkspaceApiConfigDialog
-                providerId={ACTIVE_GENERATION_PROVIDER_ID}
-              />
-              <a
-                href="https://github.com/BeatAPI/BeatDesign"
-                target="_blank"
-                rel="noreferrer"
-                aria-label={t('header.githubRepository')}
-                title={t('header.githubRepository')}
-                className="inline-flex size-9 shrink-0 items-center justify-center rounded-xl border border-white/[0.09] bg-white/[0.035] text-[var(--beat-text-2)] transition hover:border-white/[0.16] hover:bg-white/[0.075] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--beat-graph)]/70"
-              >
-                <GitHubIcon className="size-[17px]" aria-hidden="true" />
-              </a>
+              {isProgenFlow() ? (
+                <ProgenAccountMenu />
+              ) : (
+                <>
+                <WorkspaceApiConfigDialog
+                  providerId={ACTIVE_GENERATION_PROVIDER_ID}
+                />
+                <a
+                  href="https://github.com/BeatAPI/BeatDesign"
+                  target="_blank"
+                  rel="noreferrer"
+                  aria-label={t('header.githubRepository')}
+                  title={t('header.githubRepository')}
+                  className="inline-flex size-9 shrink-0 items-center justify-center rounded-xl border border-white/[0.09] bg-white/[0.035] text-[var(--beat-text-2)] transition hover:border-white/[0.16] hover:bg-white/[0.075] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--beat-graph)]/70"
+                >
+                  <GitHubIcon className="size-[17px]" aria-hidden="true" />
+                </a>
+                </>
+              )}
             </div>
           </div>
         </header>

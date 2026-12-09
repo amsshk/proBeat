@@ -1,0 +1,19 @@
+proGen Flow
+Copyright 2026 proGen
+
+This product is a modified version of BeatDesign
+(https://github.com/BeatAPI/BeatDesign), licensed under the Apache License,
+Version 2.0. The original LICENSE file is kept unchanged in this repository,
+and original copyright, patent, trademark and attribution notices in the
+source files are retained.
+
+Changes made in this fork (branch progen-flow) include:
+- rebranding the workspace as "proGen Flow";
+- a hosted mode (PROGEN_FLOW=1) that signs customers in through proGen,
+  limits access to proGen's Ultra and Ultra+ plans, and keeps each customer's
+  projects, media and database in a separate folder;
+- a "proGen" generation provider that sends generation to proGen's own API,
+  where credits are quoted, held and charged, in place of BeatAPI in that mode.
+
+BeatDesign and BeatAPI are names of their respective owners. proGen Flow is not
+affiliated with or endorsed by BeatAPI.

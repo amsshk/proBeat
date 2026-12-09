@@ -4,9 +4,9 @@ import { setTimeout as delay } from 'node:timers/promises';
 
 import type { DbConfig } from './types';
 
-// SQLite/libsql singleton
-let sqliteDbInstance: Promise<ReturnType<typeof drizzle>> | null = null;
-let sqliteClientInstance: ReturnType<typeof createClient> | null = null;
+// One libsql client per database file (hosted proGen Flow has one file per customer).
+const sqliteDbInstances = new Map<string, Promise<ReturnType<typeof drizzle>>>();
+const sqliteClientInstances = new Map<string, ReturnType<typeof createClient>>();
 
 export async function configureLocalSqlite(
   client: ReturnType<typeof createClient>
@@ -67,26 +67,28 @@ export async function createSqliteDb(config: DbConfig) {
     throw new Error('Local SQLite database path is not configured');
   }
 
-  if (sqliteDbInstance) return sqliteDbInstance;
+  const existing = sqliteDbInstances.get(databaseUrl);
+  if (existing) return existing;
   const client = createClient({ url: databaseUrl });
-  sqliteClientInstance = client;
-  sqliteDbInstance = configureLocalSqlite(client)
+  sqliteClientInstances.set(databaseUrl, client);
+  const instance = configureLocalSqlite(client)
     .then(() => drizzle({ client }))
     .catch((error) => {
       client.close();
-      sqliteDbInstance = null;
-      sqliteClientInstance = null;
+      sqliteDbInstances.delete(databaseUrl);
+      sqliteClientInstances.delete(databaseUrl);
       throw error;
     });
-  return sqliteDbInstance;
+  sqliteDbInstances.set(databaseUrl, instance);
+  return instance;
 }
 
 /** Release the local connection before test cleanup or runtime shutdown. */
 export async function closeSqliteDb() {
-  const pendingDb = sqliteDbInstance;
-  const client = sqliteClientInstance;
-  sqliteDbInstance = null;
-  sqliteClientInstance = null;
-  await pendingDb?.catch(() => undefined);
-  client?.close();
+  const pending = [...sqliteDbInstances.values()];
+  const clients = [...sqliteClientInstances.values()];
+  sqliteDbInstances.clear();
+  sqliteClientInstances.clear();
+  await Promise.all(pending.map((instance) => instance.catch(() => undefined)));
+  for (const client of clients) client.close();
 }

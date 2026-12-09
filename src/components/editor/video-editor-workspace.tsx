@@ -79,6 +79,7 @@ import {
   type TimelineDragMode,
 } from '@/core/editor/timeline-interaction';
 import { redoTimelineSelection } from '@/core/editor/beatapi-redo';
+import { isProgenFlow } from '@/lib/progen/flow-config';
 import { fetchRecentAssets } from '@/core/workspace-lib/app/workspace-client-api';
 import { apiJsonGet, apiJsonPost } from '@/lib/api-client';
 import { seekStaticVideoPreview } from '@/core/media/video-preview';
@@ -2731,6 +2732,8 @@ export function VideoEditorWorkspace({
                       <Scissors className="size-3.5" />
                       {t('actions.extract')}
                     </button>
+                    {/* AI redo uses BeatAPI's video-to-video path; hosted proGen Flow has no equivalent yet. */}
+                    {isProgenFlow() ? null : (
                     <button
                       type="button"
                       onClick={() => setRedoOpen((current) => !current)}
@@ -2740,6 +2743,7 @@ export function VideoEditorWorkspace({
                       <Sparkles className="size-3.5" />
                       {t('actions.redo')}
                     </button>
+                    )}
                     <button
                       type="button"
                       onClick={() => deleteSelectedClip(false)}

@@ -1,4 +1,5 @@
 import {
+  getGenerationModelBinding,
   getGenerationModelBindingByEffectId,
   resolveProviderUpstreamModel,
 } from '@/core/generation-providers/registry';
@@ -122,6 +123,31 @@ const SEEDANCE_ASPECT_RATIOS = [
 
 export const WORKSPACE_EFFECT_REGISTRY: readonly WorkspaceEffectRegistryEntry[] =
   [
+    // proGen Flow: the only two models the active proGen provider binds. proGen's
+    // Director picks the underlying model from the customer's plan, so customers
+    // never see a model or provider name.
+    {
+      id: 'progen-image',
+      name: 'proGen Image',
+      workspaceType: 'ai-image',
+      routeSlug: 'progen-image',
+      routeOrder: 1,
+      defaultAspectRatio: '1:1',
+      supportedAspectRatios: ['1:1', '16:9', '9:16'],
+    },
+    {
+      id: 'progen-video',
+      name: 'proGen Video',
+      workspaceType: 'ai-video',
+      routeSlug: 'progen-video',
+      routeOrder: 2,
+      defaultDuration: '5s',
+      supportedDurations: ['5s', '8s', '10s', '15s'],
+      defaultAspectRatio: '16:9',
+      supportedAspectRatios: ['16:9', '9:16', '1:1'],
+      defaultOutputQuality: '720p',
+      supportedOutputQualities: ['480p', '720p', '1080p'],
+    },
     {
       id: 'nano-banana-pro',
       name: 'Nano Banana Pro',
@@ -632,7 +658,9 @@ export const getWorkspaceEffectRegistryEntriesByType = (
   workspaceType: WorkspaceRegistryType
 ): WorkspaceEffectRegistryEntry[] =>
   WORKSPACE_EFFECT_REGISTRY.filter(
-    (entry) => entry.workspaceType === workspaceType
+    (entry) => entry.workspaceType === workspaceType &&
+      // Only models the active provider offers (proGen's two in hosted Flow).
+      getGenerationModelBinding({ modelId: entry.id }) !== null
   );
 
 export const getRoutableWorkspaceEffectRegistryEntriesByType = (
@@ -641,5 +669,6 @@ export const getRoutableWorkspaceEffectRegistryEntriesByType = (
   WORKSPACE_EFFECT_REGISTRY.filter(
     (entry): entry is WorkspaceEffectRegistryEntry & { routeSlug: string } =>
       entry.workspaceType === workspaceType &&
-      typeof entry.routeSlug === 'string'
+      typeof entry.routeSlug === 'string' &&
+      getGenerationModelBinding({ modelId: entry.id }) !== null
   ).sort((left, right) => (left.routeOrder ?? 0) - (right.routeOrder ?? 0));

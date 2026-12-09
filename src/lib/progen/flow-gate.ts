@@ -1,0 +1,93 @@
+import { getProgenFlowConfig } from './flow-config';
+import { clearFlowSessionCookie, createFlowSessionCookie, readFlowSession } from './flow-session';
+import { expiredPage, unavailablePage, upgradePage } from './flow-pages';
+import {
+  getProgenAccount,
+  progenService,
+  ProgenServiceError,
+  rememberProgenAccount,
+  type ProgenAccount,
+} from './progen-service';
+
+export type FlowGateResult = { response: Response } | { userId: string };
+
+const json = (status: number, body: unknown, headers: Record<string, string> = {}) =>
+  Response.json(body, { status, headers: { 'cache-control': 'no-store', ...headers } });
+
+const wantsPage = (request: Request) =>
+  (request.method === 'GET' || request.method === 'HEAD') &&
+  (request.headers.get('sec-fetch-mode') === 'navigate' || (request.headers.get('accept') ?? '').includes('text/html'));
+
+async function enter(request: Request): Promise<Response> {
+  const cfg = getProgenFlowConfig();
+  if (request.method !== 'POST') return Response.redirect(`${cfg.progenOrigin}/flow`, 303);
+  const length = Number(request.headers.get('content-length') ?? '0');
+  if (!(length > 0 && length <= 2048)) return expiredPage(cfg.progenOrigin);
+  let ticket: unknown;
+  try {
+    ticket = (await request.formData()).get('ticket');
+  } catch {
+    return expiredPage(cfg.progenOrigin);
+  }
+  if (typeof ticket !== 'string' || !ticket) return expiredPage(cfg.progenOrigin);
+  let account: ProgenAccount;
+  try {
+    account = await progenService<ProgenAccount>('redeem', { method: 'POST', body: { ticket } });
+  } catch (error) {
+    if (error instanceof ProgenServiceError && error.status === 403) return expiredPage(cfg.progenOrigin);
+    return unavailablePage(cfg.progenOrigin);
+  }
+  rememberProgenAccount(account);
+  if (!account.allowed) return upgradePage(cfg.progenOrigin, account.plan_name);
+  return new Response(null, {
+    status: 303,
+    headers: { location: '/', 'set-cookie': createFlowSessionCookie(cfg.cookieKey, account.user_id), 'cache-control': 'no-store' },
+  });
+}
+
+/**
+ * Every hosted-Flow request passes here first. Returns either a finished response
+ * (sign-in, upgrade prompt, refusal) or the proGen customer the request runs as.
+ */
+export async function gateFlowRequest(request: Request): Promise<FlowGateResult> {
+  const cfg = getProgenFlowConfig();
+  const { pathname } = new URL(request.url);
+  if (pathname === '/progen/enter') return { response: await enter(request) };
+
+  const userId = readFlowSession(cfg.cookieKey, request.headers.get('cookie'));
+  if (pathname === '/progen/signout') {
+    if (request.method !== 'POST' || request.headers.get('sec-fetch-site') === 'cross-site') return { response: json(405, { error: 'Use the Sign out button.' }) };
+    return { response: new Response(null, { status: 303, headers: { location: `${cfg.progenOrigin}/home`, 'set-cookie': clearFlowSessionCookie() } }) };
+  }
+  if (!userId) {
+    return {
+      response: wantsPage(request)
+        ? Response.redirect(`${cfg.progenOrigin}/flow`, 303)
+        : json(401, { error: 'Sign in to proGen to use Flow.' }),
+    };
+  }
+
+  let account: ProgenAccount;
+  try {
+    account = await getProgenAccount(userId);
+  } catch {
+    return { response: wantsPage(request) ? unavailablePage(cfg.progenOrigin) : json(503, { error: 'Flow can’t reach proGen right now.' }) };
+  }
+  if (!account.allowed) {
+    return {
+      response: wantsPage(request)
+        ? upgradePage(cfg.progenOrigin, account.plan_name)
+        : json(403, { error: 'Flow is included with Ultra and Ultra+.', code: 'PROGEN_PLAN_REQUIRED' }),
+    };
+  }
+  if (pathname === '/progen/me') {
+    return {
+      response: json(200, {
+        planName: account.plan_name,
+        creditsAvailable: account.credits_available,
+        progenOrigin: cfg.progenOrigin,
+      }),
+    };
+  }
+  return { userId };
+}

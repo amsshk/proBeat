@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto';
 
 import { resolveOutputMedia } from './output-media';
 import { isOfficialBeatApiMediaUrl } from './beatapi-media-url';
+import { isApprovedProgenMediaUrl } from '@/lib/progen/progen-media-url';
 import { getGenerationById } from './record-generation';
 import {
   LOCAL_PROJECT_ASSET_BUCKET,
@@ -35,6 +36,7 @@ export const createLocalProviderAssetId = (
     .digest('hex');
 
 const filenameFromUrl = (url: string, type: AssetType) => {
+  if (url.startsWith('data:')) return type === 'video' ? 'generated-video.mp4' : 'generated-image.png';
   try {
     const filename = decodeURIComponent(
       new URL(url).pathname.split('/').pop() || ''
@@ -137,8 +139,8 @@ export async function persistEffectOutputIfNeeded({
   const localUrlByProviderUrl = new Map<string, string>();
 
   for (const { url, type, role } of providerEntries) {
-    if (!isOfficialBeatApiMediaUrl(url)) {
-      throw new Error('Generated media URL is not an approved BeatAPI asset');
+    if (!isOfficialBeatApiMediaUrl(url) && !isApprovedProgenMediaUrl(url)) {
+      throw new Error('Generated media URL is not an approved provider asset');
     }
     const response = await fetch(url, {
       signal: AbortSignal.timeout(LOCAL_MEDIA_DOWNLOAD_TIMEOUT_MS),
