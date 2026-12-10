@@ -13,7 +13,7 @@
   "product.shell.japanese": "Japanese",
   "product.shell.terms": "Terms",
   "product.shell.privacy": "Privacy",
-  "product.home.eyebrow": "PROGEN FLOW · ULTRA",
+  "product.home.eyebrow": "PROGEN FLOW",
   "product.home.metaTitle": "proGen Flow — Plan, generate and cut multi-shot projects",
   "product.home.metaDescription": "proGen Flow: a canvas and timeline for multi-shot image and video projects, powered by proGen.",
   "product.home.titleLine1": "Plan every shot.",
@@ -1007,5 +1007,6 @@
   "progen.price.clips": "{clips} clips · {count} credits",
   "progen.price.loading": "Pricing…",
   "progen.price.unavailable": "No price yet",
-  "progen.price.hint": "proGen's price for these settings. It's checked again when you press Generate."
+  "progen.price.hint": "proGen's price for these settings. It's checked again when you press Generate.",
+  "progen.examples.label": "Made with proGen Flow"
 }

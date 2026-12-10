@@ -169,7 +169,7 @@ test('only proGen media hosts and preview placeholders are saved into projects',
   process.env.PROGEN_FLOW_MOCK_MEDIA = '1';
 });
 
-const { planClips, progenPriceKey } = await import('./progen-pricing');
+const { planClips, progenPriceKey, parseSteps, clipPrompt } = await import('./progen-pricing');
 const { attachShownPrice, rememberShownPrice } = await import('./shown-price');
 const { encodeTask, decodeTask } = await import('../../core/adapters/progen-adapter');
 const { assertProgenPrice, ProgenPriceError } = await import('./progen-quote');
@@ -222,4 +222,21 @@ test('stitched chains are saved only from the customer folder, by exact name', (
   assert.equal(isApprovedProgenMediaUrl('progen-local:stitched-0bc4733a-9f80-489f-b8be-32e6bff43c13.mp4'), true);
   assert.equal(isApprovedProgenMediaUrl('progen-local:../../etc/passwd'), false);
   assert.equal(isApprovedProgenMediaUrl('progen-local:clip-0bc4733a-9f80-489f-b8be-32e6bff43c13.mp4'), false);
+});
+
+test('brief and steps: one clip per step when the length splits evenly into 3-15 s clips', () => {
+  const p = 'Brief: perfume, gold.\n1. Cap macro.\n2) Swirl\n   slowly.\nShot 3: Hero.';
+  assert.deepEqual(parseSteps(p), { brief: 'perfume, gold.', steps: ['Cap macro.', 'Swirl slowly.', 'Hero.'] });
+  assert.deepEqual(parseSteps('one line'), { brief: 'one line', steps: [] });
+  assert.deepEqual(parseSteps('Intro\n1. only one step'), { brief: 'Intro\n1. only one step', steps: [] });
+  assert.deepEqual(planClips(30, 6), [5, 5, 5, 5, 5, 5]);
+  assert.deepEqual(planClips(20, 4), [5, 5, 5, 5]);
+  assert.deepEqual(planClips(15, 3), [5, 5, 5]);
+  assert.deepEqual(planClips(30, 4), [15, 15], 'steps that do not split evenly fall back');
+  assert.deepEqual(planClips(60, 2), [15, 15, 15, 15], '30 s steps are too long for one clip');
+  assert.deepEqual(planClips(20), [15, 5], 'no clip runs past 15 s');
+  assert.equal(clipPrompt(p, 1, 3), 'perfume, gold. Swirl slowly.');
+  assert.equal(clipPrompt(p, 0, 1), p.trim(), 'a single clip keeps the whole prompt');
+  assert.notEqual(progenPriceKey({ modelId: 'progen-video', duration: '30s', hasReference: false, steps: 6 }),
+    progenPriceKey({ modelId: 'progen-video', duration: '30s', hasReference: false }));
 });

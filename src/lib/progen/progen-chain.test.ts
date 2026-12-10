@@ -22,13 +22,17 @@ Object.assign(process.env, {
 const { ProgenAdapter, decodeTask } = await import('../../core/adapters/progen-adapter');
 const { runAsFlowUser } = await import('./flow-user');
 
-const starts: Array<{ token: string; image_url?: string; max: number }> = [];
+const starts: Array<{ token: string; image_url?: string; max: number; prompt?: string; seconds?: number }> = [];
+const quotes: Array<{ prompt: string; seconds?: number }> = [];
 globalThis.fetch = (async (input: string | URL | Request, init?: RequestInit) => {
   const path = new URL(String(input)).pathname;
   const body = typeof init?.body === 'string' ? JSON.parse(init.body) : {};
-  if (path === '/api/flow/quote') return Response.json({ credits: 424 });
+  if (path === '/api/flow/quote') {
+    quotes.push({ prompt: body.prompt, seconds: body.seconds });
+    return Response.json({ credits: body.seconds === 5 ? 76 : 424 });
+  }
   if (path === '/api/flow/generate') {
-    starts.push({ token: body.request_token, image_url: body.image_url, max: body.max_token_spend });
+    starts.push({ token: body.request_token, image_url: body.image_url, max: body.max_token_spend, prompt: body.prompt, seconds: body.seconds });
     return Response.json({ workflow_id: `gen-${USER}-${String(starts.length).padStart(32, '0')}` });
   }
   if (path === '/api/flow/reference') return Response.json({ image_url: 'https://reference.invalid/last-frame.png' });
@@ -75,5 +79,30 @@ test('a price that went up after the customer saw it is refused before anything 
     assert.equal(result.status, 'failed');
     assert.match(result.error ?? '', /848 credits/);
     assert.equal(starts.length, before);
+  });
+});
+
+test('a brief with 6 steps at 30 s: six 5 s clips, each with its own step, stitched', { timeout: 120_000 }, async () => {
+  await runAsFlowUser({ userId: USER }, async () => {
+    starts.length = 0;
+    const prompt = 'Brief: a crystal perfume bottle, gold and black.\n1. Macro of the cap.\n2. Liquid swirls.\n3. Bottle turns.\n4. Petals fall.\n5. Light sweeps.\n6. Hero shot.';
+    const adapter = new ProgenAdapter({ id: 2002, model: 'progen-video', type: 1 } as never);
+    const created = await adapter.createGeneration({ prompt, wmDuration: '30s', wmOutputQuality: '720p', progenMaxCredits: 456 });
+    assert.equal(created.status, 'processing', created.error);
+    assert.equal((created.output as { credits: number }).credits, 456, '6 x 76');
+    let id = (created.output as { taskId: string }).taskId;
+    let last = created;
+    for (let i = 0; i < 12 && last.status === 'processing'; i++) {
+      last = await adapter.checkStatus(id);
+      id = (last.output as { taskId?: string } | undefined)?.taskId ?? id;
+    }
+    assert.equal(last.status, 'succeeded', last.error);
+    assert.equal(starts.length, 6);
+    assert.deepEqual(starts.map((s) => s.seconds), [5, 5, 5, 5, 5, 5]);
+    assert.equal(starts[0].prompt, 'a crystal perfume bottle, gold and black. Macro of the cap.');
+    assert.equal(starts[5].prompt, 'a crystal perfume bottle, gold and black. Hero shot.');
+    assert.equal(starts[0].image_url, undefined);
+    assert.ok(starts.slice(1).every((s) => s.image_url === 'https://reference.invalid/last-frame.png'));
+    assert.equal((last.output as { clips: number }).clips, 6);
   });
 });

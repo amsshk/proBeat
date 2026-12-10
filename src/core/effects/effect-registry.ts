@@ -143,7 +143,7 @@ export const WORKSPACE_EFFECT_REGISTRY: readonly WorkspaceEffectRegistryEntry[] 
       routeOrder: 2,
       defaultDuration: '5s',
       // 30 s and longer are chained 15 s clips, stitched by Flow and priced as the sum of the clips.
-      supportedDurations: ['5s', '8s', '10s', '15s', '30s', '45s', '60s'],
+      supportedDurations: ['5s', '8s', '10s', '15s', '20s', '30s', '45s', '60s'],
       defaultAspectRatio: '16:9',
       supportedAspectRatios: ['16:9', '9:16', '1:1'],
       defaultOutputQuality: '720p',

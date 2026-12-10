@@ -289,3 +289,21 @@ test('source parameter validation permits supported defaults and measured runtim
     /duration|Duration/i
   );
 });
+
+test('a proGen confirmed price passes the reviewed-node check only as a positive whole number', () => {
+  const params = { aspect_ratio: source.aspectRatio, wmDuration: source.duration };
+  const result = assertCanvasGenerationSourceDocument(document, emptyOrganizationDocument(), {
+    ...request,
+    parameters: { ...params, progenMaxCredits: 456 },
+  });
+  assert.equal(result.parameters.progenMaxCredits, 456);
+  for (const bad of [0, -5, 1.5, '456', Number.NaN])
+    assert.throws(
+      () =>
+        assertCanvasGenerationSourceDocument(document, emptyOrganizationDocument(), {
+          ...request,
+          parameters: { ...params, progenMaxCredits: bad },
+        }),
+      /confirmed price/i
+    );
+});

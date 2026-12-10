@@ -1,6 +1,7 @@
 import { getProgenFlowConfig } from './flow-config';
 import { clearFlowSessionCookie, createFlowSessionCookie, readFlowSession } from './flow-session';
 import { expiredPage, unavailablePage, upgradePage } from './flow-pages';
+import { flowExamples } from './progen-examples';
 import {
   getProgenAccount,
   progenService,
@@ -38,7 +39,7 @@ async function enter(request: Request): Promise<Response> {
     return unavailablePage(cfg.progenOrigin);
   }
   rememberProgenAccount(account);
-  if (!account.allowed) return upgradePage(cfg.progenOrigin, account.plan_name);
+  if (!account.allowed) return upgradePage(cfg.progenOrigin, account.plan_name, await flowExamples(account.user_id));
   return new Response(null, {
     status: 303,
     headers: { location: '/', 'set-cookie': createFlowSessionCookie(cfg.cookieKey, account.user_id), 'cache-control': 'no-store' },
@@ -76,7 +77,7 @@ export async function gateFlowRequest(request: Request): Promise<FlowGateResult>
   if (!account.allowed) {
     return {
       response: wantsPage(request)
-        ? upgradePage(cfg.progenOrigin, account.plan_name)
+        ? upgradePage(cfg.progenOrigin, account.plan_name, await flowExamples(userId))
         : json(403, { error: 'Flow is included with Max, Ultra and Ultra+.', code: 'PROGEN_PLAN_REQUIRED' }),
     };
   }
@@ -89,12 +90,16 @@ export async function gateFlowRequest(request: Request): Promise<FlowGateResult>
         aspect_ratio: query.get('aspect') ?? undefined,
         wmDuration: query.get('duration') ?? undefined,
         wmOutputQuality: query.get('quality') ?? undefined,
+        progenSteps: Math.min(Math.max(Number.parseInt(query.get('steps') ?? '0', 10) || 0, 0), 12),
         ...(query.get('ref') === '1' ? { image_urls: ['https://reference.invalid/quote.png'] } : {}),
       });
       return { response: json(200, quote) };
     } catch (error) {
       return { response: json(error instanceof ProgenServiceError ? 502 : 400, { error: error instanceof Error ? error.message : 'No price.' }) };
     }
+  }
+  if (pathname === '/progen/examples') {
+    return { response: json(200, { examples: await flowExamples(userId) }) };
   }
   if (pathname === '/progen/me') {
     return {

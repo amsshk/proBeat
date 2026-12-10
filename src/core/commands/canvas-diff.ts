@@ -1,8 +1,33 @@
 import type { ProjectSnapshotDocument } from '@/core/projects/project-snapshot';
 import type { CanvasOperation } from './canvas-commands';
 
-const equal = (a: unknown, b: unknown) =>
-  JSON.stringify(a) === JSON.stringify(b);
+/** JSON with object keys sorted: the server may store a card's keys in another order. */
+const stable = (value: unknown) =>
+  JSON.stringify(value, (_key, v: unknown) =>
+    v && typeof v === 'object' && !Array.isArray(v)
+      ? Object.fromEntries(
+          Object.keys(v as Record<string, unknown>)
+            .sort()
+            .map((k) => [k, (v as Record<string, unknown>)[k]])
+        )
+      : v
+  );
+
+const equal = (a: unknown, b: unknown) => stable(a) === stable(b);
+
+/**
+ * Whether two snapshots hold the same Canvas content. Key order and card order
+ * are ignored: commands carry neither, so a saved Canvas can differ from the
+ * local one only in them, and a save could never make them match.
+ */
+export function sameCanvasContent(
+  a: ProjectSnapshotDocument | null,
+  b: ProjectSnapshotDocument | null
+): boolean {
+  const byId = (d: ProjectSnapshotDocument | null) =>
+    d && { ...d, cards: [...d.cards].sort((x, y) => (x.id < y.id ? -1 : x.id > y.id ? 1 : 0)) };
+  return equal(byId(a), byId(b));
+}
 
 /** Layout changes never carry stale card content into a command. */
 export function buildCanvasOperations(

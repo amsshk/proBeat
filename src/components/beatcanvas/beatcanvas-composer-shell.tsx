@@ -335,6 +335,7 @@ export function BeatCanvasComposerShell({
             outputQuality={activeDraftCard.outputQuality}
             aspectRatio={activeDraftCard.aspectRatio}
             hasReference={promptReferences.length > 0}
+            prompt={promptInputValue}
           />
           <button
             type="button"

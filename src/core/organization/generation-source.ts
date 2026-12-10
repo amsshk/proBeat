@@ -122,6 +122,12 @@ function reviewedParameters(
       if (typeof value !== 'number' || !Number.isFinite(value) || value <= 0)
         throw new Error('Source video duration must be finite and positive.');
       reviewed[key] = value;
+    } else if (key === 'progenMaxCredits') {
+      // proGen Flow: the price the customer saw, not a Canvas setting. The proGen
+      // server refuses the generation if its price is now higher.
+      if (typeof value !== 'number' || !Number.isSafeInteger(value) || value <= 0)
+        throw new Error('The confirmed price must be a positive whole number of credits.');
+      reviewed[key] = value;
     } else if (!(key in reviewed) || !same(value, reviewed[key]))
       throw new Error(
         `Generation parameter ${key} does not match the reviewed Canvas node.`

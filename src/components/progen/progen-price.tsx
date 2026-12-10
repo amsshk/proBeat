@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 
 import { isProgenFlow } from '@/lib/progen/flow-config';
-import { progenPriceKey, type ProgenQuote } from '@/lib/progen/progen-pricing';
+import { parseSteps, progenPriceKey, type ProgenQuote } from '@/lib/progen/progen-pricing';
 import { rememberShownPrice } from '@/lib/progen/shown-price';
 import { m } from '@/paraglide/messages.js';
 
@@ -11,6 +11,8 @@ type ProgenPriceProps = {
   outputQuality?: string | null;
   aspectRatio?: string | null;
   hasReference: boolean;
+  /** The prompt, for its numbered steps (a brief with steps makes one clip per step). */
+  prompt?: string;
 };
 
 /** proGen's price for the current settings, shown next to Generate in hosted Flow. Renders nothing locally. */
@@ -25,16 +27,18 @@ function HostedProgenPrice({
   outputQuality,
   aspectRatio,
   hasReference,
+  prompt,
 }: ProgenPriceProps) {
   const active = true;
-  const key = active ? progenPriceKey({ modelId: modelId!, duration, outputQuality, hasReference }) : '';
+  const steps = parseSteps(prompt ?? '').steps.length;
+  const key = active ? progenPriceKey({ modelId: modelId!, duration, outputQuality, hasReference, steps }) : '';
   const quote = useQuery({
     queryKey: ['progen', 'quote', key],
     enabled: active,
     staleTime: 20_000,
     refetchInterval: 60_000,
     queryFn: async (): Promise<ProgenQuote> => {
-      const query = new URLSearchParams({ model: modelId!, ref: hasReference ? '1' : '0' });
+      const query = new URLSearchParams({ model: modelId!, ref: hasReference ? '1' : '0', steps: String(steps) });
       if (duration) query.set('duration', duration);
       if (outputQuality) query.set('quality', outputQuality);
       if (aspectRatio) query.set('aspect', aspectRatio);

@@ -4,7 +4,7 @@ import {
   type ProjectSnapshotDocument,
 } from '@/core/projects/project-snapshot';
 import type { CanvasCardMediaType } from '@/core/beatcanvas/canvas-types';
-import { buildCanvasOperations } from '@/core/commands/canvas-diff';
+import { buildCanvasOperations, sameCanvasContent } from '@/core/commands/canvas-diff';
 import { executeProjectCommand } from '@/core/commands/client';
 import { createCommandId } from '@/core/commands/contracts';
 import { hasNewProjectRevision } from '@/core/projects/revision-client';
@@ -353,8 +353,11 @@ export function useProjectSnapshotLifecycle({
       pendingProjectSnapshotRef.current = serialized;
       await saveSerializedSnapshot(serialized, allowEmptyProjectSnapshot);
       if (
-        JSON.stringify(buildSnapshotRef.current()) ===
-        lastSavedProjectSnapshotRef.current
+        lastSavedProjectSnapshotRef.current !== null &&
+        sameCanvasContent(
+          buildSnapshotRef.current(),
+          JSON.parse(lastSavedProjectSnapshotRef.current) as ProjectSnapshotDocument
+        )
       ) {
         pendingProjectSnapshotRef.current = null;
         return;

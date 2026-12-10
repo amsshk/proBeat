@@ -9,6 +9,7 @@ import {
 import { useEffect, useState } from 'react';
 
 import { BeatApiProductShell } from '@/components/marketing/beatapi-product-shell';
+import { FlowExamplesStrip } from '@/components/progen/flow-examples';
 import { normalizeLocale } from '@/config/locale';
 import { ProjectSettingsDialog } from '@/components/app/project-settings-dialog';
 import { ProjectCoverPreview } from '@/components/app/project-cover-preview';
@@ -318,6 +319,7 @@ export function WorkspacePage({
                 <Plus className="size-4" />
                 {copy.newProject}
               </button>
+              <FlowExamplesStrip />
             </div>
           )}
         </section>

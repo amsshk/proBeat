@@ -13,7 +13,7 @@
   "product.shell.japanese": "日本語",
   "product.shell.terms": "利用規約",
   "product.shell.privacy": "プライバシー",
-  "product.home.eyebrow": "PROGEN FLOW · ULTRA 限定",
+  "product.home.eyebrow": "PROGEN FLOW · 制作スタジオ",
   "product.home.metaTitle": "proGen Flow — マルチショット作品を計画・生成・編集",
   "product.home.metaDescription": "proGen Flow：proGen が支える、マルチショットの画像・動画プロジェクトのためのキャンバスとタイムライン。",
   "product.home.titleLine1": "すべてのショットを計画し、",
@@ -1007,5 +1007,6 @@
   "progen.price.clips": "{clips} クリップ · {count} クレジット",
   "progen.price.loading": "価格を確認中…",
   "progen.price.unavailable": "価格がまだありません",
-  "progen.price.hint": "この設定での proGen の価格です。生成を押すと再確認されます。"
+  "progen.price.hint": "この設定での proGen の価格です。生成を押すと再確認されます。",
+  "progen.examples.label": "proGen Flow で制作"
 }

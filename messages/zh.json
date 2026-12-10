@@ -13,7 +13,7 @@
   "product.shell.japanese": "日本語",
   "product.shell.terms": "服务条款",
   "product.shell.privacy": "隐私政策",
-  "product.home.eyebrow": "PROGEN FLOW · ULTRA 专享",
+  "product.home.eyebrow": "PROGEN FLOW · 创作工作台",
   "product.home.metaTitle": "proGen Flow — 规划、生成并剪辑多镜头项目",
   "product.home.metaDescription": "proGen Flow：由 proGen 驱动的多镜头图像与视频项目画布和时间线。",
   "product.home.titleLine1": "规划每个镜头，",
@@ -1007,5 +1007,6 @@
   "progen.price.clips": "{clips} 段 · {count} 积分",
   "progen.price.loading": "正在计价…",
   "progen.price.unavailable": "暂无价格",
-  "progen.price.hint": "按当前设置的 proGen 价格。点击生成时会再次核对。"
+  "progen.price.hint": "按当前设置的 proGen 价格。点击生成时会再次核对。",
+  "progen.examples.label": "使用 proGen Flow 制作"
 }

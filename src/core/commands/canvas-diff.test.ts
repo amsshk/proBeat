@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { normalizeProjectSnapshotDocument } from '@/core/projects/project-snapshot';
-import { buildCanvasOperations } from './canvas-diff';
+import { buildCanvasOperations, sameCanvasContent } from './canvas-diff';
 import { applyCanvasOperations } from './canvas-commands';
 import { beatDesignCommandSchema } from './schema';
 import { mergeProjectSnapshotsAfterConflict } from '@/components/beatcanvas/use-project-snapshot-lifecycle';
@@ -44,4 +44,26 @@ test('incremental create, reference, camera, and confirmed delete round trip', (
   const empty = normalizeProjectSnapshotDocument({ cards: [], frames: {} });
   assert.throws(() => buildCanvasOperations(next, empty), /Unconfirmed/);
   assert.equal(applyCanvasOperations(next, buildCanvasOperations(next, empty, true)).document.cards.length, 0);
+});
+
+test('a server copy with keys or cards in another order is no change', () => {
+  const two = normalizeProjectSnapshotDocument({
+    cards: [
+      { id: 'a', kind: 'generation', type: 'image', name: 'A', prompt: 'x', referenceCardIds: [] },
+      { id: 'b', kind: 'generation', type: 'image', name: 'B', prompt: 'y', referenceCardIds: [] },
+    ],
+    frames: {},
+  });
+  // keys reversed and cards swapped, as a server may store them
+  const reordered = {
+    ...two,
+    cards: [...two.cards].reverse().map((card) =>
+      Object.fromEntries(Object.entries(card).reverse())
+    ) as typeof two.cards,
+  };
+  assert.deepEqual(buildCanvasOperations(reordered, two), []);
+  assert.equal(sameCanvasContent(two, reordered), true);
+  const edited = { ...two, cards: two.cards.map((c) => (c.id === 'b' ? { ...c, prompt: 'z' } : c)) };
+  assert.equal(sameCanvasContent(edited, reordered), false);
+  assert.deepEqual(buildCanvasOperations(reordered, edited).map((op) => op.type), ['upsert_card']);
 });

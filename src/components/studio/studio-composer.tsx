@@ -428,6 +428,7 @@ export function StudioComposer({
                 outputQuality={draft.outputQuality}
                 aspectRatio={draft.aspectRatio}
                 hasReference={referenceUrls.length > 0}
+                prompt={draft.prompt}
               />
             ) : null}
             <button

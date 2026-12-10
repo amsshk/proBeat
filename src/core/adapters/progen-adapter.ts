@@ -1,9 +1,9 @@
 import { getProgenFlowConfig } from '@/lib/progen/flow-config';
 import {
-  planClips,
+  clipPrompt,
+  clipsFor,
   progenMediaForModel,
   toProgenRequest,
-  videoSeconds,
   type ProgenMedia,
   type ProgenRequest,
 } from '@/lib/progen/progen-pricing';
@@ -78,7 +78,7 @@ export class ProgenAdapter extends BaseAdapter {
       return failed('Wait for the credit price to show, then press Generate.');
     }
     const media = this.media;
-    const clips = media === 'video' ? planClips(videoSeconds(values)) : [0];
+    const clips = media === 'video' ? clipsFor(values) : [0];
     const base = toProgenRequest(values, media, media === 'video' ? clips[0] : undefined);
     try {
       const { quoteProgen } = await import('@/lib/progen/progen-quote');
@@ -107,6 +107,7 @@ export class ProgenAdapter extends BaseAdapter {
     }
     const request: ProgenRequest = {
       ...task.base,
+      ...(task.media === 'video' ? { prompt: clipPrompt(task.base.prompt, index, task.clips.length) } : {}),
       ...(task.media === 'video' ? { seconds: task.clips[index] } : {}),
       ...(firstFrame ? { image_url: firstFrame } : {}),
     };

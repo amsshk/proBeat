@@ -1,5 +1,5 @@
 import { isProgenFlow } from './flow-config';
-import { progenPriceKey } from './progen-pricing';
+import { parseSteps, progenPriceKey } from './progen-pricing';
 
 /**
  * The price each composer last showed, by price key. When the customer presses
@@ -11,7 +11,7 @@ const shown = new Map<string, number>();
 
 export const rememberShownPrice = (key: string, credits: number) => shown.set(key, credits);
 
-type GenerationLike = { modelId?: unknown; references?: unknown; parameters?: Record<string, unknown> };
+type GenerationLike = { modelId?: unknown; prompt?: unknown; references?: unknown; parameters?: Record<string, unknown> };
 
 /** Adds the shown price to a proGen generation request, in place, once. */
 export function attachShownPrice<T>(generation: T): T {
@@ -26,6 +26,7 @@ export function attachShownPrice<T>(generation: T): T {
     duration: request.parameters.wmDuration,
     outputQuality: request.parameters.wmOutputQuality,
     hasReference: Array.isArray(request.references) && request.references.length > 0,
+    steps: typeof request.prompt === 'string' ? parseSteps(request.prompt).steps.length : 0,
   });
   const credits = shown.get(key);
   if (credits !== undefined) request.parameters.progenMaxCredits = credits;

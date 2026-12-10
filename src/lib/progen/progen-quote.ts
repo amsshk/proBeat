@@ -1,5 +1,5 @@
 import { progenService } from './progen-service';
-import { planClips, progenMediaForModel, toProgenRequest, videoSeconds, type ProgenQuote } from './progen-pricing';
+import { clipPrompt, clipsFor, progenMediaForModel, toProgenRequest, type ProgenQuote } from './progen-pricing';
 
 const REFERENCE_PLACEHOLDER = 'https://reference.invalid/quote.png';
 
@@ -11,12 +11,13 @@ export async function quoteProgen(userId: string, modelId: string, input: Record
   const media = progenMediaForModel(modelId);
   if (!media) throw new Error(`Model ${modelId} is not a proGen model.`);
   const withPrompt = { ...input, prompt: typeof input.prompt === 'string' && input.prompt.trim() ? input.prompt : 'price' };
-  const clips = media === 'video' ? planClips(videoSeconds(withPrompt)) : [0];
+  const clips = media === 'video' ? clipsFor(withPrompt) : [0];
   const clipCredits: number[] = [];
   const quoted = new Map<number, number>();
   for (const [index, seconds] of clips.entries()) {
     if (!quoted.has(seconds)) {
       const request = toProgenRequest(withPrompt, media, media === 'video' ? seconds : undefined);
+      if (media === 'video') request.prompt = clipPrompt(request.prompt, index, clips.length);
       // Later clips of a chain start from the previous clip's last frame.
       const body = media === 'video' && (index > 0 || request.image_url) ? { ...request, image_url: REFERENCE_PLACEHOLDER } : request;
       quoted.set(seconds, (await progenService<{ credits: number }>('quote', { user: userId, method: 'POST', body })).credits);

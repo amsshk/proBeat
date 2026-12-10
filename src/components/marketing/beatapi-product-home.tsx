@@ -7,6 +7,7 @@ import {
 } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
 
+import { FlowExamplesStrip } from '@/components/progen/flow-examples';
 import { Link } from '@/core/i18n/navigation';
 import { normalizeLocale } from '@/config/locale';
 import { m } from '@/paraglide/messages.js';
@@ -179,6 +180,7 @@ export function BeatApiProductHome({ locale }: { locale: string }) {
               openLabel={copy.open}
             />
           </div>
+          <FlowExamplesStrip onlyWithoutProjects />
         </section>
       </main>
     </BeatApiProductShell>
