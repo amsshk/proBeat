@@ -111,4 +111,4 @@ export type ProgenQuote = { credits: number; clips: number[]; clipCredits: numbe
 /** Key of everything that changes the price, so a shown price matches a submitted request. */
 export const progenPriceKey = ({ modelId, duration, outputQuality, hasReference, steps = 0 }: {
   modelId: string; duration?: unknown; outputQuality?: unknown; hasReference: boolean; steps?: number;
-}) => [modelId, modelId === 'progen-video' ? String(duration ?? '5s') : '', modelId === 'progen-video' ? String(outputQuality ?? '720p') : '', hasReference ? 'ref' : '', modelId === 'progen-video' && steps >= 2 ? `steps${steps}` : ''].join('|');
+}) => modelId === 'progen-dub' ? 'progen-dub' : [modelId, modelId === 'progen-video' ? String(duration ?? '5s') : '', modelId === 'progen-video' ? String(outputQuality ?? '720p') : '', hasReference ? 'ref' : '', modelId === 'progen-video' && steps >= 2 ? `steps${steps}` : ''].join('|');

@@ -1,3 +1,4 @@
+import { DUB_MAX_SECONDS, PROGEN_DUB_MODEL } from './progen-dub';
 import { progenService } from './progen-service';
 import { clipPrompt, clipsFor, progenMediaForModel, toProgenRequest, type ProgenQuote } from './progen-pricing';
 
@@ -8,6 +9,13 @@ const REFERENCE_PLACEHOLDER = 'https://reference.invalid/quote.png';
  * Asks proGen every time; Flow never computes a price itself.
  */
 export async function quoteProgen(userId: string, modelId: string, input: Record<string, unknown>): Promise<ProgenQuote> {
+  if (modelId === PROGEN_DUB_MODEL) {
+    // Before Generate Flow doesn't know the video's length: the price shown is for the
+    // longest video, and the customer pays for the actual length (see quoteDub).
+    const seconds = typeof input.progenDubSeconds === 'number' ? input.progenDubSeconds : DUB_MAX_SECONDS;
+    const { credits } = await progenService<{ credits: number }>('dub/quote', { user: userId, method: 'POST', body: { seconds } });
+    return { credits, clips: [], clipCredits: [credits] };
+  }
   const media = progenMediaForModel(modelId);
   if (!media) throw new Error(`Model ${modelId} is not a proGen model.`);
   const withPrompt = { ...input, prompt: typeof input.prompt === 'string' && input.prompt.trim() ? input.prompt : 'price' };

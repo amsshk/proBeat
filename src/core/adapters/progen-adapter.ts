@@ -7,6 +7,7 @@ import {
   type ProgenMedia,
   type ProgenRequest,
 } from '@/lib/progen/progen-pricing';
+import { PROGEN_DUB_MODEL, toDubRequest } from '@/lib/progen/progen-dub';
 import { progenService, ProgenServiceError } from '@/lib/progen/progen-service';
 
 import { BaseAdapter, type GenerationResult } from './base-adapter';
@@ -77,6 +78,7 @@ export class ProgenAdapter extends BaseAdapter {
     if (typeof confirmed !== 'number' || !Number.isInteger(confirmed) || confirmed < 0) {
       return failed('Wait for the credit price to show, then press Generate.');
     }
+    if (this.effect.model === PROGEN_DUB_MODEL) return this.createDub(user, values, confirmed);
     const media = this.media;
     const clips = media === 'video' ? clipsFor(values) : [0];
     const base = toProgenRequest(values, media, media === 'video' ? clips[0] : undefined);
@@ -88,6 +90,40 @@ export class ProgenAdapter extends BaseAdapter {
       }
       const task: ProgenTask = { v: 1, seed: globalThis.crypto.randomUUID(), media, base, clips, credits: quote.clipCredits, workflows: [], done: [] };
       await this.startClip(user, task, base.image_url);
+      return { status: 'processing', output: { taskId: encodeTask(task), credits: quote.credits, progress: 0 } };
+    } catch (error) {
+      if (error instanceof ProgenServiceError) return failed(error.message);
+      throw error;
+    }
+  }
+
+  /** A dub: one proGen workflow, charged for the video's actual length (at most the price shown). */
+  private async createDub(user: string, values: Record<string, unknown>, confirmed: number): Promise<GenerationResult> {
+    let dub;
+    try {
+      dub = toDubRequest(values);
+    } catch (error) {
+      return failed(error instanceof Error ? error.message : 'Add the video to dub first.');
+    }
+    try {
+      const { quoteProgen } = await import('@/lib/progen/progen-quote');
+      const quote = await quoteProgen(user, PROGEN_DUB_MODEL, { progenDubSeconds: dub.seconds });
+      if (quote.credits > confirmed) {
+        return failed(`The price is now ${quote.credits.toLocaleString('en-US')} credits. Check it and press Generate again.`);
+      }
+      const task: ProgenTask = {
+        v: 1, seed: globalThis.crypto.randomUUID(), media: 'video',
+        base: { prompt: `Dub into ${dub.language}`, media: 'video', aspect: '16:9', seconds: dub.seconds },
+        clips: [dub.seconds], credits: [quote.credits], workflows: [], done: [],
+      };
+      const work = await import('./progen-media-work');
+      const started = await progenService<{ workflow_id: string }>('dub', {
+        user,
+        method: 'POST',
+        body: { ...dub, request_token: `flow-${task.seed}-0`, max_token_spend: quote.credits },
+      });
+      await work.recordClipStart(task.seed, 0, started.workflow_id);
+      task.workflows.push(started.workflow_id);
       return { status: 'processing', output: { taskId: encodeTask(task), credits: quote.credits, progress: 0 } };
     } catch (error) {
       if (error instanceof ProgenServiceError) return failed(error.message);

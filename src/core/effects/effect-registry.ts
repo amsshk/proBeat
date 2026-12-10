@@ -32,7 +32,9 @@ type WorkspaceRegistryAspectRatio =
   | 'portrait';
 type WorkspaceRegistryQualityOption = 'standard' | 'high' | 'low' | 'medium';
 type WorkspaceRegistryAudioSetting = 'auto' | 'origin';
-type WorkspaceRegistryLanguage = 'zh' | 'en';
+// zh/en for BeatAPI models; the rest are proGen Dub's target languages (labelled with Intl.DisplayNames).
+type WorkspaceRegistryLanguage =
+  | 'zh' | 'en' | 'es' | 'fr' | 'de' | 'it' | 'pt' | 'nl' | 'pl' | 'ru' | 'tr' | 'ar' | 'hi' | 'ja' | 'ko';
 type WorkspaceRegistryOutputQuality =
   | '1k'
   | '2k'
@@ -148,6 +150,18 @@ export const WORKSPACE_EFFECT_REGISTRY: readonly WorkspaceEffectRegistryEntry[] 
       supportedAspectRatios: ['16:9', '9:16', '1:1'],
       defaultOutputQuality: '720p',
       supportedOutputQualities: ['480p', '720p', '1080p'],
+    },
+    {
+      // Dub a video the customer uploads (8-50 s) into another language. No prompt; the
+      // price follows the video's length (proGen quotes it).
+      id: 'progen-dub',
+      name: 'proGen Dub',
+      workspaceType: 'ai-video',
+      routeSlug: 'progen-dub',
+      routeOrder: 3,
+      defaultLanguage: 'es',
+      supportedLanguages: ['en', 'es', 'fr', 'de', 'it', 'pt', 'nl', 'pl', 'ru', 'tr', 'ar', 'hi', 'ja', 'ko', 'zh'],
+      requiresSourceVideoDuration: true,
     },
     {
       id: 'nano-banana-pro',

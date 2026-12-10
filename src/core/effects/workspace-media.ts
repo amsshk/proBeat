@@ -94,6 +94,8 @@ export const WORKSPACE_MEDIA_SCHEMAS = {
   'progen-image': { image: emptySection, video: emptySection, audio: emptySection },
   // One reference image: the first frame of the video (video from image).
   'progen-video': { image: createSection(1, [{ kind: 'first-frame' }]), video: emptySection, audio: emptySection },
+  // proGen Dub: the one video to dub (MP4, 8-50 s).
+  'progen-dub': { image: emptySection, video: createSection(1, [{ kind: 'source-video' }]), audio: emptySection },
   'nano-banana': {
     image: createGenericSection(
       'reference-image',

@@ -91,6 +91,15 @@ export const normalizeComposerToken = (
       if (/^\d+(?:k|p)$/i.test(value)) {
         return value.toUpperCase();
       }
+      if (/^[a-z]{2,3}$/.test(value)) {
+        // A language code (proGen Dub's target languages): its name in the reader's language.
+        try {
+          const name = new Intl.DisplayNames([globalThis.document?.documentElement.lang || 'en'], { type: 'language' }).of(value);
+          if (name && name !== value) return name.charAt(0).toUpperCase() + name.slice(1);
+        } catch {
+          /* fall through */
+        }
+      }
 
       return value
         .split(/[-_]/g)

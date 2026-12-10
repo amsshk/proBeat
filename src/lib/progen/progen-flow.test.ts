@@ -144,10 +144,10 @@ test('each customer has their own data folder, and data access fails without one
   runAsFlowUser({ userId: OTHER }, () => assert.equal(getBeatDesignDataRoot(), `/data/flow/users/${OTHER}`));
 });
 
-test('proGen is the only provider, with two models and no third-party names', () => {
+test('proGen is the only provider, with three models (image, video, dub) and no third-party names', () => {
   assert.equal(ACTIVE_GENERATION_PROVIDER_ID, 'progen');
   assert.deepEqual(getWorkspaceEffectRegistryEntriesByType('ai-image').map((e) => e.name), ['proGen Image']);
-  assert.deepEqual(getWorkspaceEffectRegistryEntriesByType('ai-video').map((e) => e.name), ['proGen Video']);
+  assert.deepEqual(getWorkspaceEffectRegistryEntriesByType('ai-video').map((e) => e.name), ['proGen Video', 'proGen Dub']);
 });
 
 test('Flow settings map onto a proGen request', () => {

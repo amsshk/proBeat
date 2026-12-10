@@ -222,6 +222,10 @@ export const getGenerationPromptConstraints = ({
       maxChars: VIDEO_ANALYSIS_GENERATION_PROMPT_CHARS,
     } as const;
   }
+  if (modelId === 'progen-dub') {
+    // Dubbing keeps the video's own words: no prompt.
+    return { required: false, maxChars: 500 } as const;
+  }
   if (modelId && MOTION_CONTROL_MODEL_IDS.has(modelId)) {
     return {
       required: false,

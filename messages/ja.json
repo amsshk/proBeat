@@ -57,7 +57,7 @@
   "AppShell": {
     "studio": {
       "intro": {
-        "title": "キャンバス中心のBeatDesignワークスペース",
+        "title": "キャンバス中心のproGen Flowワークスペース",
         "description": "画像、動画、またはプロンプトノードを選択し、キャンバスから次の生成へ直接分岐します。"
       },
       "toolbar": {
@@ -1005,6 +1005,7 @@
   "progen.account.label": "あなたの proGen アカウント",
   "progen.price.credits": "{count} クレジット",
   "progen.price.clips": "{clips} クリップ · {count} クレジット",
+  "progen.price.dub": "最大 {count} クレジット · 動画の長さ分だけ請求",
   "progen.price.loading": "価格を確認中…",
   "progen.price.unavailable": "価格がまだありません",
   "progen.price.hint": "この設定での proGen の価格です。生成を押すと再確認されます。",

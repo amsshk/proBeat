@@ -57,6 +57,23 @@ export async function uploadProgenReference(userId: string, bytes: Uint8Array, c
   return data.image_url;
 }
 
+/** Upload a video to dub (MP4) into proGen; returns the video_url proGen dubbing accepts. */
+export async function uploadProgenReferenceVideo(userId: string, bytes: Uint8Array) {
+  const cfg = getProgenFlowConfig();
+  const response = await fetch(`${cfg.progenApi}/api/flow/reference-video`, {
+    method: 'POST',
+    headers: { authorization: `Bearer ${cfg.serviceKey}`, 'x-progen-user': userId, 'content-type': 'video/mp4' },
+    body: new Blob([new Uint8Array(bytes)], { type: 'video/mp4' }),
+    redirect: 'error',
+    signal: AbortSignal.timeout(180_000),
+  });
+  const data = (await response.json().catch(() => ({}))) as { video_url?: string; error?: string };
+  if (!response.ok || typeof data.video_url !== 'string') {
+    throw new ProgenServiceError(response.status, data.error ?? `proGen answered ${response.status}.`);
+  }
+  return data.video_url;
+}
+
 const accountCache = new Map<string, { at: number; account: ProgenAccount }>();
 const ACCOUNT_TTL_MS = 30_000;
 

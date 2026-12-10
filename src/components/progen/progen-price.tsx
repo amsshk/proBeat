@@ -52,7 +52,9 @@ function HostedProgenPrice({
   if (!active) return null;
   const count = quote.data?.credits.toLocaleString();
   const text = quote.data
-    ? quote.data.clips.length > 1
+    ? modelId === 'progen-dub'
+      ? m['progen.price.dub']({ count: count! })
+      : quote.data.clips.length > 1
       ? m['progen.price.clips']({ clips: String(quote.data.clips.length), count: count! })
       : m['progen.price.credits']({ count: count! })
     : quote.isError

@@ -1,6 +1,7 @@
 import { createServerOnlyFn } from '@tanstack/react-start';
 
 import { ProgenAdapter, toProgenRequest } from '@/core/adapters/progen-adapter';
+import { PROGEN_DUB_MODEL, toDubRequest } from '@/lib/progen/progen-dub';
 
 import type { GenerationProviderDefinition } from './contracts';
 
@@ -14,9 +15,11 @@ export const progenGenerationProvider: GenerationProviderDefinition = {
   modelBindings: [
     { modelId: 'progen-image', effectId: 2001, upstreamModelId: 'progen-image', uploadPath: 'progen/image', imageBucketName: 'image' },
     { modelId: 'progen-video', effectId: 2002, upstreamModelId: 'progen-video', uploadPath: 'progen/video', imageBucketName: 'image' },
+    { modelId: 'progen-dub', effectId: 2003, upstreamModelId: 'progen-dub', uploadPath: 'progen/dub', imageBucketName: 'image' },
   ],
   createAdapter: createServerOnlyFn((effect) => new ProgenAdapter(effect)),
   validateInput: createServerOnlyFn((effect, input) => {
-    toProgenRequest(input, effect.type === 2 ? 'image' : 'video');
+    if (effect.model === PROGEN_DUB_MODEL) toDubRequest(input);
+    else toProgenRequest(input, effect.type === 2 ? 'image' : 'video');
   }),
 };

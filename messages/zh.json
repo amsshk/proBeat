@@ -57,7 +57,7 @@
   "AppShell": {
     "studio": {
       "intro": {
-        "title": "以画布为中心的 BeatDesign 工作区",
+        "title": "以画布为中心的 proGen Flow 工作区",
         "description": "选中图片、视频或提示节点后，就能直接从画布继续分支生成。"
       },
       "toolbar": {
@@ -1005,6 +1005,7 @@
   "progen.account.label": "你的 proGen 账户",
   "progen.price.credits": "{count} 积分",
   "progen.price.clips": "{clips} 段 · {count} 积分",
+  "progen.price.dub": "最多 {count} 积分 · 按视频时长计费",
   "progen.price.loading": "正在计价…",
   "progen.price.unavailable": "暂无价格",
   "progen.price.hint": "按当前设置的 proGen 价格。点击生成时会再次核对。",

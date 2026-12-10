@@ -57,7 +57,7 @@
   "AppShell": {
     "studio": {
       "intro": {
-        "title": "Canvas-first BeatDesign workspace",
+        "title": "Canvas-first proGen Flow workspace",
         "description": "Select an image, video, or prompt node, then branch the next generation directly from the canvas."
       },
       "toolbar": {
@@ -1005,6 +1005,7 @@
   "progen.account.label": "Your proGen account",
   "progen.price.credits": "{count} credits",
   "progen.price.clips": "{clips} clips · {count} credits",
+  "progen.price.dub": "Up to {count} credits · you pay for the video’s length",
   "progen.price.loading": "Pricing…",
   "progen.price.unavailable": "No price yet",
   "progen.price.hint": "proGen's price for these settings. It's checked again when you press Generate.",
