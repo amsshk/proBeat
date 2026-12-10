@@ -240,3 +240,34 @@ test('brief and steps: one clip per step when the length splits evenly into 3-15
   assert.notEqual(progenPriceKey({ modelId: 'progen-video', duration: '30s', hasReference: false, steps: 6 }),
     progenPriceKey({ modelId: 'progen-video', duration: '30s', hasReference: false }));
 });
+
+test('Flow lives inside proGen: a tab of its own goes back to proGen /flow, signed in or not; files still open', async () => {
+  fakeProgen({ [USER]: 'max' });
+  const tab = (path: string, cookie?: string) =>
+    page(path, { headers: { 'sec-fetch-dest': 'document', ...(cookie ? { cookie } : {}) } });
+  for (const cookie of [undefined, cookieFor(USER)]) {
+    for (const path of ['/', '/projects', '/canvas/p1']) {
+      const r = await gateFlowRequest(tab(path, cookie));
+      assert.ok('response' in r, path);
+      assert.equal(r.response.status, 303);
+      assert.equal(r.response.headers.get('location'), 'https://preview.progen.test/flow');
+    }
+  }
+  const file = await gateFlowRequest(tab('/api/app/projects/p1/assets/a1', cookieFor(USER)));
+  assert.ok(!('response' in file) || file.response.status !== 303, 'a file opened in a new tab is not redirected');
+  const framed = await gateFlowRequest(page('/projects', { headers: { 'sec-fetch-dest': 'iframe', cookie: cookieFor(USER) } }));
+  assert.ok(!('response' in framed), 'inside the proGen frame the workspace is served');
+});
+
+test('signed out inside the proGen frame: a page with a link back, which only proGen may frame', async () => {
+  fakeProgen({});
+  const r = await gateFlowRequest(page('/projects', { headers: { 'sec-fetch-dest': 'iframe' } }));
+  assert.ok('response' in r);
+  assert.equal(r.response.status, 401);
+  const csp = r.response.headers.get('content-security-policy') ?? '';
+  assert.match(csp, /frame-ancestors https:\/\/preview\.progen\.test(;|$)/);
+  assert.doesNotMatch(csp, /frame-ancestors 'none'/);
+  const html = await r.response.text();
+  assert.match(html, /<base target="_top">/);
+  assert.match(html, /href="https:\/\/preview\.progen\.test\/flow"/);
+});

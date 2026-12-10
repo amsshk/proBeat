@@ -35,11 +35,12 @@ export function ProgenAccountMenu() {
       </span>
       <a
         href={`${progenOrigin}/home`}
+        target="_top"
         className="hidden whitespace-nowrap rounded-full px-2 py-1.5 hover:bg-white/[0.06] hover:text-white lg:inline"
       >
         {m['progen.account.backToProgen']()}
       </a>
-      <form method="post" action="/progen/signout">
+      <form method="post" action="/progen/signout" target="_top">
         <button type="submit" className="whitespace-nowrap rounded-full px-2 py-1.5 hover:bg-white/[0.06] hover:text-white">
           {m['progen.account.signOut']()}
         </button>

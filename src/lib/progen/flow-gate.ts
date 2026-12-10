@@ -1,6 +1,6 @@
 import { getProgenFlowConfig } from './flow-config';
 import { clearFlowSessionCookie, createFlowSessionCookie, readFlowSession } from './flow-session';
-import { expiredPage, unavailablePage, upgradePage } from './flow-pages';
+import { expiredPage, sessionEndedPage, unavailablePage, upgradePage } from './flow-pages';
 import { flowExamples } from './progen-examples';
 import {
   getProgenAccount,
@@ -18,6 +18,14 @@ const json = (status: number, body: unknown, headers: Record<string, string> = {
 const wantsPage = (request: Request) =>
   (request.method === 'GET' || request.method === 'HEAD') &&
   (request.headers.get('sec-fetch-mode') === 'navigate' || (request.headers.get('accept') ?? '').includes('text/html'));
+
+const DIRECT_OK = ['/api/', '/assets/', '/progen/'];
+
+/** A page navigation in a browser tab of its own (not in proGen's frame, not a file). */
+export const opensTopLevelPage = (request: Request, pathname: string) =>
+  (request.method === 'GET' || request.method === 'HEAD') &&
+  request.headers.get('sec-fetch-dest') === 'document' &&
+  !DIRECT_OK.some((prefix) => pathname.startsWith(prefix));
 
 async function enter(request: Request): Promise<Response> {
   const cfg = getProgenFlowConfig();
@@ -55,6 +63,10 @@ export async function gateFlowRequest(request: Request): Promise<FlowGateResult>
   const { pathname } = new URL(request.url);
   if (pathname === '/progen/enter') return { response: await enter(request) };
 
+  // Flow lives inside gen.ezdevsoft.net/flow (a frame under the proGen nav). Opening a Flow page
+  // directly in a tab goes back there, signed in or not; files opened in a new tab still work.
+  if (opensTopLevelPage(request, pathname)) return { response: Response.redirect(`${cfg.progenOrigin}/flow`, 303) };
+
   const userId = readFlowSession(cfg.cookieKey, request.headers.get('cookie'));
   if (pathname === '/progen/signout') {
     if (request.method !== 'POST' || request.headers.get('sec-fetch-site') === 'cross-site') return { response: json(405, { error: 'Use the Sign out button.' }) };
@@ -63,7 +75,9 @@ export async function gateFlowRequest(request: Request): Promise<FlowGateResult>
   if (!userId) {
     return {
       response: wantsPage(request)
-        ? Response.redirect(`${cfg.progenOrigin}/flow`, 303)
+        ? request.headers.get('sec-fetch-dest') === 'iframe'
+          ? sessionEndedPage(cfg.progenOrigin)
+          : Response.redirect(`${cfg.progenOrigin}/flow`, 303)
         : json(401, { error: 'Sign in to proGen to use Flow.' }),
     };
   }

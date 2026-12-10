@@ -1,5 +1,9 @@
 /** Small server-rendered pages for proGen Flow's sign-in edge (no scripts). */
 import type { FlowExample } from './progen-examples';
+import { getProgenFlowConfig } from './flow-config';
+
+/** Only proGen may show Flow, in its /flow frame. */
+export const flowFrameAncestors = () => `frame-ancestors ${new URL(getProgenFlowConfig().progenOrigin).origin}`;
 
 const esc = (value: string) =>
   value.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
@@ -32,14 +36,14 @@ export function examplesHtml(examples: FlowExample[]): string {
 
 export function flowPage(status: number, title: string, body: string, mediaOrigin?: string): Response {
   const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="robots" content="noindex,nofollow"><title>${esc(title)} | proGen Flow</title><style>${STYLE}</style></head>
+<meta name="robots" content="noindex,nofollow"><base target="_top"><title>${esc(title)} | proGen Flow</title><style>${STYLE}</style></head>
 <body><main${mediaOrigin ? ' class="wide"' : ''}><p class="brand">proGen Flow</p><h1>${esc(title)}</h1>${body}</main></body></html>`;
   return new Response(html, {
     status,
     headers: {
       'content-type': 'text/html; charset=utf-8',
       'cache-control': 'no-store',
-      'content-security-policy': `default-src 'none'; style-src 'unsafe-inline';${mediaOrigin ? ` img-src ${mediaOrigin}; media-src ${mediaOrigin};` : ''} frame-ancestors 'none'; base-uri 'none'; form-action 'none'`,
+      'content-security-policy': `default-src 'none'; style-src 'unsafe-inline';${mediaOrigin ? ` img-src ${mediaOrigin}; media-src ${mediaOrigin};` : ''} ${flowFrameAncestors()}; base-uri 'self'; form-action 'none'`,
       'x-content-type-options': 'nosniff',
       'referrer-policy': 'no-referrer',
     },
@@ -66,4 +70,10 @@ export function unavailablePage(progenOrigin: string): Response {
   return flowPage(503, 'Flow can’t reach proGen right now',
     `<p>Nothing was charged. Try again in a moment.</p>
 <div class="actions"><a class="button secondary" href="${esc(progenOrigin)}/home">Back to proGen</a></div>`);
+}
+
+export function sessionEndedPage(progenOrigin: string): Response {
+  return flowPage(401, 'Your Flow session has ended',
+    `<p>Open Flow again from proGen to carry on. Your projects are saved.</p>
+<div class="actions"><a class="button primary" href="${esc(progenOrigin)}/flow">Open Flow again</a></div>`);
 }
