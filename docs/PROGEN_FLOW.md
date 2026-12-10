@@ -1,7 +1,7 @@
 # proGen Flow (fork of BeatDesign)
 
-proGen Flow is this workspace hosted for proGen customers on the Ultra and
-Ultra+ plans. It's a modified version of BeatDesign under Apache-2.0: see
+proGen Flow is this workspace hosted for proGen customers on the Max, Ultra
+and Ultra+ plans. It's a modified version of BeatDesign under Apache-2.0: see
 [NOTICE](../NOTICE). With `PROGEN_FLOW` unset, the app still runs as upstream's
 single-user local workspace with BeatAPI.
 
@@ -10,7 +10,7 @@ Status: **isolated preview only. Not deployed.**
 ## How it fits together
 
 ```
-browser ── proGen (/flow) ── Ultra / Ultra+? ──no──> upgrade prompt (Flow stays in the nav)
+browser ── proGen (/flow) ── Max / Ultra / Ultra+? ──no──> upgrade prompt (Flow stays in the nav)
                 │ yes: one-time ticket (2 min), POST
                 ▼
         Flow  /progen/enter ── redeems ticket with proGen ──> __Host-progen_flow cookie (12 h)
@@ -28,7 +28,7 @@ browser ── proGen (/flow) ── Ultra / Ultra+? ──no──> upgrade pro
   redeems it server-to-server and sets its own host-only cookie. Flow never sees
   a proGen password or proGen session cookie.
 - **Plan gate.** Enforced in three places: proGen's `/flow` page, Flow's gate on
-  every request, and proGen's `/api/flow/generate`, which refuses below Ultra.
+  every request, and proGen's `/api/flow/generate`, which refuses below Max.
 - **Data.** Each customer has their own data folder and SQLite database. With
   no customer in the request context, data access fails rather than falling
   back to a shared folder.
@@ -103,7 +103,7 @@ customers get placeholder renders, charged 0) or waits for real generation.
    `PROGEN_FLOW_COOKIE_KEY`.
 3. proGen: install the current `progen_flow_bridge.py` (+ `progen_settings.py`
    if the Stripe release isn't live yet) into `full-site`, back up the replaced
-   file, `docker restart` the API (no recreate). Check `/flow`: Ultra/Ultra+ get
+   file, `docker restart` the API (no recreate). Check `/flow`: Max/Ultra/Ultra+ get
    the Open button, other plans the upgrade prompt.
 4. Flow: `docker run -d --name progen-flow-live --network progen-robotron-test_default
    --memory 700m --memory-swap 1400m -v progen-flow-data:/data --env-file <flow env>
@@ -114,7 +114,7 @@ customers get placeholder renders, charged 0) or waits for real generation.
    marks results `simulated` and Flow shows placeholders by itself). For real
    results, set `PROGEN_FLOW_MEDIA_HOSTS` to the R2 host of proGen's signed links.
 5. Tunnel: route `flow.ezdevsoft.net` to `http://progen-flow-live:3020`.
-6. Smoke test with a real Ultra account and a lower-plan account: entry ticket,
+6. Smoke test with a real Max or Ultra account and a Pro account: entry ticket,
    upgrade prompt, a 5 s video, a video from an image, a 30 s chain, header
    credits, sign-out.
 

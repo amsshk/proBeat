@@ -77,7 +77,7 @@ export async function gateFlowRequest(request: Request): Promise<FlowGateResult>
     return {
       response: wantsPage(request)
         ? upgradePage(cfg.progenOrigin, account.plan_name)
-        : json(403, { error: 'Flow is included with Ultra and Ultra+.', code: 'PROGEN_PLAN_REQUIRED' }),
+        : json(403, { error: 'Flow is included with Max, Ultra and Ultra+.', code: 'PROGEN_PLAN_REQUIRED' }),
     };
   }
   if (pathname === '/progen/quote') {

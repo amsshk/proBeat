@@ -34,7 +34,7 @@ const account = (user: string, plan: string | null): Account => ({
   user_id: user,
   plan_id: plan,
   plan_name: plan === 'ultra_plus' ? 'Ultra+' : plan ? plan[0].toUpperCase() + plan.slice(1) : null,
-  allowed: plan === 'ultra' || plan === 'ultra_plus',
+  allowed: plan === 'max' || plan === 'ultra' || plan === 'ultra_plus',
   credits_available: 22000,
 });
 
@@ -108,8 +108,8 @@ test('ticket sign-in: Ultra gets a session, a reused ticket gets the expired pag
   assert.match(await again.response.text(), /That link has expired/);
 });
 
-test('plan gate: Ultra and Ultra+ pass, every other plan gets the upgrade prompt', async () => {
-  for (const [plan, allowed] of [['ultra', true], ['ultra_plus', true], ['max', false], ['starter', false], [null, false]] as const) {
+test('plan gate: Max, Ultra and Ultra+ pass, every other plan gets the upgrade prompt', async () => {
+  for (const [plan, allowed] of [['ultra', true], ['ultra_plus', true], ['max', true], ['pro', false], ['starter', false], ['flex', false], [null, false]] as const) {
     const user = plan === 'ultra' ? USER : plan === 'ultra_plus' ? OTHER : `aaaaaaaa-0000-4000-8000-${String(plan ?? 'none').padEnd(12, '0').slice(0, 12).replace(/[^0-9a-f]/g, '0')}`;
     fakeProgen({ [user]: plan });
     const result = await gateFlowRequest(page('/canvas', { headers: { cookie: cookieFor(user) } }));
@@ -119,7 +119,7 @@ test('plan gate: Ultra and Ultra+ pass, every other plan gets the upgrade prompt
       assert.ok('response' in result, String(plan));
       assert.equal(result.response.status, 403);
       const html = await result.response.text();
-      assert.match(html, /Flow is included with Ultra and Ultra\+/);
+      assert.match(html, /Flow is included with Max, Ultra and Ultra\+/);
       assert.match(html, /href="https:\/\/preview\.progen\.test\/account\/billing"/);
       const api = await gateFlowRequest(new Request('https://flow.preview.progen.test/api/app/projects', { headers: { cookie: cookieFor(user) } }));
       assert.ok('response' in api);

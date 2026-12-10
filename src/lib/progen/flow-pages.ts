@@ -29,9 +29,9 @@ export function flowPage(status: number, title: string, body: string): Response 
 
 export function upgradePage(progenOrigin: string, planName: string | null): Response {
   const current = planName ? `You are on <strong>${esc(planName)}</strong>.` : 'You don’t have a plan yet.';
-  return flowPage(403, 'Flow is included with Ultra and Ultra+',
+  return flowPage(403, 'Flow is included with Max, Ultra and Ultra+',
     `<p>Plan multi-shot projects on a canvas, generate scenes, and cut them together on a timeline.</p>
-<p>${current} Upgrade to Ultra or Ultra+ to open Flow.</p>
+<p>${current} Upgrade to Max, Ultra or Ultra+ to open Flow.</p>
 <div class="actions"><a class="button primary" href="${esc(progenOrigin)}/account/billing">See plans</a>
 <a class="button secondary" href="${esc(progenOrigin)}/home">Back to proGen</a></div>`);
 }
