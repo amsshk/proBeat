@@ -5,7 +5,7 @@ and Ultra+ plans. It's a modified version of BeatDesign under Apache-2.0: see
 [NOTICE](../NOTICE). With `PROGEN_FLOW` unset, the app still runs as upstream's
 single-user local workspace with BeatAPI.
 
-Status: **isolated preview only. Not deployed.**
+Status: **live since 2026-12-10** at https://flow.ezdevsoft.net (entry: gen.ezdevsoft.net/flow), image `progen-flow:3ac0971` built with `VITE_PROGEN_DUB=0` (Dub hidden until the dubbing key is on the live worker). Release: proGen-Design-Handover/release-20261210-flow.
 
 ## How it fits together
 
@@ -90,6 +90,7 @@ Flow (Node):
 | `PROGEN_FLOW_MEDIA_HOSTS` | hosts of proGen's signed result URLs |
 | `PROGEN_FLOW_MOCK_MEDIA=1` | preview: placeholder media instead of results |
 | `BEATDESIGN_DATA_DIR` | root of `template/` and `users/` |
+| `VITE_PROGEN_DUB=0` | build time: hide proGen Dub (no dubbing key on the deployment) |
 
 proGen (engine-preview, `progen_flow_bridge.py`): `PROGEN_FLOW_URL`,
 `PROGEN_FLOW_SERVICE_KEY`, from the environment or, on the live API (which can't
@@ -106,7 +107,7 @@ isolated preview. Build the app with `VITE_PROGEN_FLOW=1 pnpm build`, create the
 schema template with `BEATDESIGN_DATA_DIR=<dir> pnpm db:push`, then copy
 `.output` and `<dir>/local.db` (as `template.db`) next to the Dockerfile.
 
-## Going live (plan; not done — waits for the owner's go)
+## Going live (done 2026-12-10 with release-20261210-flow/cutover.sh --confirm)
 
 Preconditions: the email sign-up release (`release-20261209-signup`) is live, so
 proGen already has the inert bridge; a Flow hostname (for example
