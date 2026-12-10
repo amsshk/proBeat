@@ -436,6 +436,9 @@ export const pollGenerationUntilComplete = async ({
 }: PollGenerationUntilCompleteParams) => {
   let lastOutput: unknown = null;
   let consecutiveStatusFailures = 0;
+  // A long chain (several clips, then a stitch) keeps reporting more progress;
+  // the time limit counts only polls since progress last moved.
+  let lastProgress = -1;
 
   for (let count = 0; count < maxAttempts; count += 1) {
     if (
@@ -489,6 +492,11 @@ export const pollGenerationUntilComplete = async ({
     const nextStatus = (response.data.status ??
       'processing') as EffectClientStatus;
     lastOutput = response.data.output ?? lastOutput;
+    const progress = (response.data.output as { progress?: unknown } | null | undefined)?.progress;
+    if (typeof progress === 'number' && progress > lastProgress) {
+      if (lastProgress >= 0) count = 0;
+      lastProgress = progress;
+    }
     onStatus?.(nextStatus, getJobStatusLabel(nextStatus, statusLabels));
 
     if (nextStatus === 'succeeded') {

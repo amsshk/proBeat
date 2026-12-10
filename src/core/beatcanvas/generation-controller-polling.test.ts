@@ -71,3 +71,36 @@ test('does not retry a permanent status request error', async () => {
   );
   assert.equal(attempts, 1);
 });
+
+const pollWith = (outputs: Array<{ status: string; output?: unknown }>) => {
+  let i = 0;
+  return pollGenerationUntilComplete({
+    wmTaskId: 'chain-1',
+    modelId: 'progen-video',
+    statusLabels,
+    translate: (key) => key,
+    maxAttempts: 3,
+    sleepImpl: async () => undefined,
+    getEffectStatusImpl: async () => ({
+      ok: true,
+      status: 200,
+      data: outputs[Math.min(i++, outputs.length - 1)] as never,
+    }),
+  });
+};
+
+test('a chain that keeps making progress is not timed out', async () => {
+  const steps = [10, 10, 20, 20, 30, 30, 40, 40, 50].map((progress) => ({
+    status: 'processing',
+    output: { progress },
+  }));
+  const done = { result_url: '/stitched.mp4', progress: 100 };
+  assert.deepEqual(await pollWith([...steps, { status: 'succeeded', output: done }]), done);
+});
+
+test('a task whose progress stops still times out', async () => {
+  await assert.rejects(
+    () => pollWith([{ status: 'processing', output: { progress: 40 } }]),
+    /messages\.taskTimeout/
+  );
+});
