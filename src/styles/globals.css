@@ -466,8 +466,9 @@ button[aria-disabled="true"] {
   --beat-radius: 20px;
   --beat-radius-sm: 12px;
   --beat-graph: #7fb0f2;
+  --beat-graph-rgb: 127 176 242;
   --beat-graph-strong: #a3c8f7;
-  --beat-graph-soft: rgba(127, 176, 242, 0.16);
+  --beat-graph-soft: rgb(var(--beat-graph-rgb)/0.16);
 
   /* Legacy Studio aliases — keep pointing at the shared tokens above. */
   --beat-studio-bg: var(--beat-bg);
@@ -492,7 +493,7 @@ button[aria-disabled="true"] {
   --beatcanvas-panel-solid: var(--beat-surface);
   --beatcanvas-panel-muted: var(--beat-surface-2);
   --beatcanvas-panel-hover: #242429;
-  --beatcanvas-panel-active: rgba(127, 176, 242, 0.14);
+  --beatcanvas-panel-active: rgb(var(--beat-graph-rgb)/0.14);
   --beatcanvas-line: rgba(255, 255, 255, 0.1);
   --beatcanvas-line-strong: rgba(255, 255, 255, 0.18);
   --beatcanvas-line-soft: rgba(255, 255, 255, 0.06);

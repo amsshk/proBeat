@@ -33,7 +33,7 @@ export function WorkflowGroupNode({
           width: w,
           height: h,
           border: selected
-            ? '1.5px dashed rgba(127,176,242,0.78)'
+            ? '1.5px dashed rgb(var(--beat-graph-rgb)/0.78)'
             : '1px solid transparent',
           borderRadius: 12,
           background: 'transparent',

@@ -2,7 +2,7 @@
   background:
     radial-gradient(
       circle at 50% -12%,
-      rgba(127, 176, 242, 0.05),
+      rgb(var(--beat-graph-rgb)/0.05),
       transparent 40%
     ),
     radial-gradient(
@@ -39,8 +39,8 @@
 
 .beatcanvas-react-flow .react-flow__selection,
 .beatcanvas-react-flow .react-flow__nodesselection-rect {
-  border: 1px solid rgba(127, 176, 242, 0.86);
-  background: rgba(127, 176, 242, 0.1);
+  border: 1px solid rgb(var(--beat-graph-rgb)/0.86);
+  background: rgb(var(--beat-graph-rgb)/0.1);
 }
 
 .beatcanvas-react-flow .react-flow__edge-path {
@@ -65,4 +65,8 @@
 
 .beatcanvas-react-flow .react-flow__minimap-mask {
   fill: rgba(10, 10, 11, 0.66);
+}
+
+.beatcanvas-react-flow .beatcanvas-edge-dot {
+  display: none;
 }

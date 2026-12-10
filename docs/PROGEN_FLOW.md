@@ -20,7 +20,8 @@ browser ── proGen (/flow) ── Max / Ultra / Ultra+? ──no──> upgra
         (own folder: $BEATDESIGN_DATA_DIR/users/<proGen user id>/, own SQLite file)
                 │ Generate
                 ▼
-        proGen /api/flow/{quote,generate,status,result,reference}   (server to server, bearer key)
+        proGen /api/flow/{quote,generate,status,result,reference,reference-video,dub,dub/quote}
+        (server to server, bearer key)
         same Director, price, hold and charge as proGen Studio
 ```
 
@@ -32,8 +33,8 @@ browser ── proGen (/flow) ── Max / Ultra / Ultra+? ──no──> upgra
 - **Data.** Each customer has their own data folder and SQLite database. With
   no customer in the request context, data access fails rather than falling
   back to a shared folder.
-- **Generation.** The only provider is `progen`, with two models: *proGen Image*
-  and *proGen Video* (5, 8, 10, 15, 30, 45 or 60 s; 480p/720p/1080p shown as
+- **Generation.** The only provider is `progen`, with three models: *proGen Image*,
+  *proGen Video* and *proGen Dub* (below). proGen Video (5, 8, 10, 15, 30, 45 or 60 s; 480p/720p/1080p shown as
   quality; 16:9, 9:16, 1:1). proGen's Director picks the underlying model from
   the plan, so customers never see a model or provider name.
 - **Price before Generate.** Studio and Canvas show proGen's price next to
@@ -53,6 +54,25 @@ browser ── proGen (/flow) ── Max / Ultra / Ultra+? ──no──> upgra
   clip's credits are returned; earlier clips stay charged.
 - **Hidden in hosted mode:** the BeatAPI key/storage dialog, the GitHub link,
   and AI redo (BeatAPI video-to-video only).
+- **Dubbing (proGen Dub).** A third model: the customer's own video (8–50 s;
+  MP4, other video types are converted to MP4) dubbed into one of 15 languages.
+  No prompt. Flow uploads the video to proGen's private store
+  (`/api/flow/reference-video`), and proGen dubs it (`/api/flow/dub`). The
+  price shown before Generate is for the longest video ("Up to 990 credits"). The
+  customer is charged for the video's actual length (`/api/flow/dub/quote`) and
+  never more than the price shown. Customers never see the provider's name.
+  Code: `src/lib/progen/progen-dub.ts` and the dub branch of
+  `src/core/adapters/progen-adapter.ts`.
+- **Look.** Hosted Flow sets `data-progen-flow` on `<html>`, and
+  `src/styles/progen-flow-theme.css` applies the proGen theme:
+  - deep purple-black with a purple glow behind the canvas;
+  - glass node cards with a purple edge glow;
+  - light-purple connections with glowing end dots;
+  - a purple playhead, rounded tracks and a soft purple waveform on audio clips;
+  - buttons in the same gradient as proGen's plan buttons.
+
+  On phones there is no backdrop blur and no hover motion, and reduced motion
+  turns animation off. The local open-source build keeps its own look.
 
 ## Configuration
 

@@ -1913,7 +1913,7 @@ export function VideoEditorWorkspace({
                     onKeyDown={(event) => nudgeOverlay(event, overlay)}
                     className={`absolute z-10 m-0 touch-none border-0 bg-transparent p-0 text-left outline-none transition-shadow focus-visible:ring-2 focus-visible:ring-[var(--beat-graph)] ${
                       selected
-                        ? 'cursor-grab ring-1 ring-[var(--beat-graph)] shadow-[0_0_0_3px_rgba(127,176,242,0.12),0_0_18px_rgba(118,169,255,0.3)] active:cursor-grabbing'
+                        ? 'cursor-grab ring-1 ring-[var(--beat-graph)] shadow-[0_0_0_3px_rgb(var(--beat-graph-rgb)/0.12),0_0_18px_rgba(118,169,255,0.3)] active:cursor-grabbing'
                         : 'cursor-move hover:ring-1 hover:ring-white/55'
                     }`}
                     style={{
@@ -2199,6 +2199,7 @@ export function VideoEditorWorkspace({
                     </span>
                   ))}
                   <span
+                    data-timeline-playhead="ruler"
                     className="pointer-events-none absolute inset-y-0 z-20 w-px bg-[var(--beat-accent)]/85 shadow-[0_0_8px_rgba(255,103,0,0.4)]"
                     style={{
                       left: `${
@@ -2264,6 +2265,7 @@ export function VideoEditorWorkspace({
                       })}
                       {track.kind !== 'caption' ? (
                         <span
+                          data-timeline-playhead="track"
                           className="pointer-events-none absolute inset-y-0 z-20 w-px bg-white shadow-[0_0_0_1px_rgba(0,0,0,0.35)]"
                           style={{
                             left: `${

@@ -332,7 +332,7 @@ export function CardConnectorOverlay() {
             pointerEvents: isInteractive ? 'auto' : 'none',
             boxShadow:
               isHovered || isDraggingSource
-                ? '0 7px 18px rgba(127,176,242,0.34), 0 1px 0 rgba(255,255,255,0.08) inset'
+                ? '0 7px 18px rgb(var(--beat-graph-rgb)/0.34), 0 1px 0 rgba(255,255,255,0.08) inset'
                 : '0 4px 12px rgba(0,0,0,0.34), 0 1px 0 rgba(255,255,255,0.05) inset',
             zIndex: 30,
             transition:

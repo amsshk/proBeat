@@ -134,7 +134,7 @@ function OrganizationGroupNode(props: NodeProps<BeatCanvasFlowNode>) {
           borderRadius: 12,
           background: collapsed
             ? 'var(--beat-surface)'
-            : 'rgba(127,176,242,.025)',
+            : 'rgb(var(--beat-graph-rgb)/.025)',
           padding: 12,
           boxSizing: 'border-box',
         }}
@@ -1398,7 +1398,7 @@ function BeatCanvasReactFlowCanvas({
             opacity: related.has(node.id) ? 1 : 0.24,
             filter:
               role === 'upstream'
-                ? 'drop-shadow(0 0 10px rgba(127,176,242,0.42))'
+                ? 'drop-shadow(0 0 10px rgb(var(--beat-graph-rgb)/0.42))'
                 : role === 'downstream'
                   ? 'drop-shadow(0 0 10px rgba(255,122,51,0.34))'
                   : node.style?.filter,
@@ -1500,14 +1500,14 @@ function BeatCanvasReactFlowCanvas({
             variant={BackgroundVariant.Dots}
             gap={96}
             size={1.8}
-            color="rgba(127, 176, 242, 0.3)"
+            color="rgb(var(--beat-graph-rgb)/0.3)"
           />
           {nodes.length > 0 ? (
             <MiniMap
               position="bottom-left"
               pannable
               zoomable
-              nodeColor="rgba(127, 176, 242, 0.55)"
+              nodeColor="rgb(var(--beat-graph-rgb)/0.55)"
               nodeStrokeColor="rgba(255, 255, 255, 0.16)"
               nodeStrokeWidth={1}
               maskColor="rgba(10, 10, 11, 0.66)"

@@ -1,4 +1,5 @@
 /// <reference types="vite/client" />
+import { isProgenFlow } from '@/lib/progen/flow-config';
 import {
   createRootRoute,
   HeadContent,
@@ -20,6 +21,7 @@ import '@fontsource-variable/figtree';
 import '@fontsource-variable/geist-mono';
 import '@fontsource-variable/space-grotesk';
 import '@/styles/globals.css';
+import '@/styles/progen-flow-theme.css';
 
 export const Route = createRootRoute({
   head: () => {
@@ -64,7 +66,7 @@ function RootComponent() {
 
 function RootDocument({ children }: { children: ReactNode }) {
   return (
-    <html lang={getLocale()} suppressHydrationWarning>
+    <html lang={getLocale()} data-progen-flow={isProgenFlow() ? '' : undefined} suppressHydrationWarning>
       <head>
         <HeadContent />
       </head>

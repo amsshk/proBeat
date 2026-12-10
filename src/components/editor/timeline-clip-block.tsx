@@ -35,6 +35,8 @@ export function TimelineClipBlock({
 
   return (
     <div
+      data-clip-kind={clip.sourceType}
+      data-selected={selected ? '' : undefined}
       className={`group absolute inset-y-1 touch-none overflow-hidden rounded-[9px] border text-left transition ${
         selected
           ? 'cursor-grab border-[var(--beat-accent)] bg-[#2a1a12] shadow-[0_0_0_1px_rgba(255,103,0,0.3),0_8px_24px_rgba(0,0,0,0.2)] active:cursor-grabbing'

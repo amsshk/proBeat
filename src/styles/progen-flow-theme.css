@@ -1,0 +1,226 @@
+/*
+ * Hosted proGen Flow theme (html[data-progen-flow], set only when PROGEN_FLOW=1).
+ * Deep purple-black, proGen purple (#7c4dbd range), glass cards, purple timeline.
+ * The local open-source workspace keeps its own look: every rule is scoped.
+ * Phones: no backdrop blur and no hover lifts; reduced motion turns animations off.
+ */
+html[data-progen-flow] {
+  --pg-purple: #7c4dbd;
+  --pg-purple-2: #8856bb;
+  --pg-lilac: #d9adfb;
+  --pg-glow: rgba(124, 77, 189, 0.34);
+  --pg-button: linear-gradient(110deg, #d9adfb, #8856bb);
+  --pg-button-hover: linear-gradient(110deg, #e4c2fc, #9563c8);
+  --pg-ink: #140a21;
+
+  --beat-bg: #0b0712;
+  --beat-surface: #140e1f;
+  --beat-surface-2: #1a1228;
+  --beat-control: #1c1429;
+  --beat-text-1: #f5f0fb;
+  --beat-text-2: #b3a8c4;
+  --beat-text-3: #7d7290;
+  --beat-border: rgba(196, 160, 245, 0.1);
+  --beat-border-strong: rgba(196, 160, 245, 0.2);
+  --beat-accent: #a678e0;
+  --beat-accent-hover: #b78cec;
+  --beat-accent-ink: var(--pg-ink);
+  --beat-graph: #b48cf0;
+  --beat-graph-strong: #cfb2f7;
+  --beat-graph-rgb: 180 140 240;
+  --beat-graph-soft: rgba(180, 140, 240, 0.16);
+
+  --beatcanvas-canvas-bg: var(--beat-bg);
+  --beatcanvas-panel: rgba(22, 15, 34, 0.9);
+  --beatcanvas-panel-solid: var(--beat-surface);
+  --beatcanvas-panel-muted: var(--beat-surface-2);
+  --beatcanvas-panel-hover: #251a36;
+  --beatcanvas-panel-active: rgba(180, 140, 240, 0.16);
+  --beatcanvas-line: rgba(196, 160, 245, 0.12);
+  --beatcanvas-line-strong: rgba(196, 160, 245, 0.22);
+  --beatcanvas-line-soft: rgba(196, 160, 245, 0.07);
+  --beatcanvas-processing: #c3a1f4;
+  --beatcanvas-edge: rgba(214, 190, 250, 0.78);
+
+  --primary: #a678e0;
+  --primary-foreground: var(--pg-ink);
+  --ring: #b48cf0;
+  --background: var(--beat-bg);
+  --card: var(--beat-surface);
+  --popover: var(--beat-surface);
+  --border: rgba(196, 160, 245, 0.14);
+  --input: rgba(196, 160, 245, 0.2);
+  --accent: #2a1c40;
+  --accent-foreground: #e2ccfb;
+}
+
+html[data-progen-flow] body {
+  background:
+    radial-gradient(1200px 600px at 50% -10%, rgba(124, 77, 189, 0.22), transparent 60%),
+    var(--beat-bg);
+}
+
+/* ---- panels: the workspace's fixed greys become purple-black */
+html[data-progen-flow] [class*='bg-[#111214]'],
+html[data-progen-flow] [class*='bg-[#111113]'],
+html[data-progen-flow] [class*='bg-[#141416]'],
+html[data-progen-flow] [class*='bg-[#151517]'],
+html[data-progen-flow] [class*='bg-[#151618]'] {
+  background-color: #0f0a18 !important;
+}
+html[data-progen-flow] [class*='bg-[#171719]'],
+html[data-progen-flow] [class*='bg-[#17181a]'],
+html[data-progen-flow] [class*='bg-[#1b1b1e]'] {
+  background-color: #150f21 !important;
+}
+html[data-progen-flow] [class*='bg-[#202126]'],
+html[data-progen-flow] [class*='bg-[#202124]'],
+html[data-progen-flow] [class*='bg-[#242529]'] {
+  background-color: #1d1430 !important;
+}
+
+/* ---- panels: subtle gradient */
+html[data-progen-flow] header,
+html[data-progen-flow] aside,
+html[data-progen-flow] [data-slot='dialog-content'],
+html[data-progen-flow] [data-slot='popover-content'],
+html[data-progen-flow] [data-slot='dropdown-menu-content'] {
+  background-image: linear-gradient(180deg, rgba(124, 77, 189, 0.08), rgba(124, 77, 189, 0) 70%);
+}
+
+/* ---- canvas: soft purple glow behind the nodes */
+html[data-progen-flow] .beatcanvas-react-flow {
+  background:
+    radial-gradient(65% 50% at 50% 45%, rgba(124, 77, 189, 0.34), transparent 72%),
+    radial-gradient(45% 40% at 88% 92%, rgba(217, 173, 251, 0.1), transparent 70%),
+    radial-gradient(40% 35% at 8% 8%, rgba(124, 77, 189, 0.14), transparent 70%),
+    var(--beatcanvas-canvas-bg);
+}
+/* xyflow's dark theme paints its own grey: let the glow through */
+html[data-progen-flow] .beatcanvas-react-flow .react-flow {
+  --xy-background-color: transparent;
+  background: transparent !important;
+}
+html[data-progen-flow] .beatcanvas-react-flow .react-flow__background-pattern.dots circle {
+  fill: rgba(196, 160, 245, 0.22);
+  filter: none;
+}
+html[data-progen-flow] .beatcanvas-react-flow .react-flow__minimap {
+  background: var(--beat-surface);
+  border-color: rgba(196, 160, 245, 0.16);
+}
+
+/* ---- nodes: rounded glass cards with a purple edge glow */
+html[data-progen-flow] [data-card-frame] {
+  border-radius: 18px !important;
+  border-color: rgba(196, 160, 245, 0.26) !important;
+  background-color: rgba(30, 20, 46, 0.66) !important;
+  box-shadow: 0 0 0 1px rgba(196, 160, 245, 0.12), 0 0 26px rgba(124, 77, 189, 0.34), 0 14px 34px rgba(0, 0, 0, 0.45) !important;
+  transition: transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease;
+}
+html[data-progen-flow] .react-flow__node.selected [data-card-frame] {
+  border-color: #b48cf0 !important;
+  box-shadow: 0 0 0 1px #b48cf0, 0 0 34px rgba(164, 110, 230, 0.55), 0 14px 34px rgba(0, 0, 0, 0.45) !important;
+}
+html[data-progen-flow] .react-flow__node.dragging [data-card-frame] {
+  transform: scale(1.015);
+}
+@media (min-width: 768px) and (hover: hover) {
+  html[data-progen-flow] [data-card-frame] {
+    backdrop-filter: blur(10px) saturate(1.2);
+  }
+  html[data-progen-flow] .react-flow__node:not(.dragging):hover [data-card-frame] {
+    transform: translateY(-2px);
+    border-color: rgba(196, 160, 245, 0.45) !important;
+  }
+}
+
+/* ---- connections: light purple lines with small glowing end dots */
+html[data-progen-flow] .beatcanvas-react-flow .beatcanvas-edge-dot {
+  display: inline;
+  fill: #e2ccfb;
+  filter: drop-shadow(0 0 3px rgba(196, 140, 250, 0.9));
+}
+@media (max-width: 767px) {
+  html[data-progen-flow] .beatcanvas-react-flow .beatcanvas-edge-dot {
+    filter: none;
+  }
+}
+
+/* ---- buttons: the proGen purple gradient (same as "Choose Flex") */
+html[data-progen-flow] [data-slot='button'][class*='bg-primary'],
+html[data-progen-flow] button[class*='bg-[var(--beat-accent)]']:not([class*='bg-[var(--beat-accent)]/']) {
+  background-image: var(--pg-button);
+  color: var(--pg-ink);
+  border-color: transparent;
+  transition: filter 160ms ease, transform 160ms ease, box-shadow 160ms ease;
+  box-shadow: 0 6px 18px rgba(124, 77, 189, 0.3);
+}
+@media (hover: hover) {
+  html[data-progen-flow] [data-slot='button'][class*='bg-primary']:hover:not(:disabled),
+  html[data-progen-flow] button[class*='bg-[var(--beat-accent)]']:not([class*='bg-[var(--beat-accent)]/']):hover:not(:disabled) {
+    background-image: var(--pg-button-hover);
+    transform: translateY(-1px);
+    box-shadow: 0 8px 24px rgba(124, 77, 189, 0.42);
+  }
+}
+
+/* ---- timeline: purple playhead, rounded tracks, soft purple waveform on audio */
+html[data-progen-flow] [data-timeline-playhead] {
+  width: 2px;
+  background: #c39af5 !important;
+  box-shadow: 0 0 10px rgba(180, 120, 245, 0.75) !important;
+  border-radius: 2px;
+}
+html[data-progen-flow] [data-timeline-playhead='ruler']::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 10px;
+  height: 10px;
+  transform: translate(-50%, -2px) rotate(45deg);
+  border-radius: 2px;
+  background: #c39af5;
+}
+html[data-progen-flow] [data-timeline-track] {
+  margin: 4px 6px;
+  height: calc(4rem - 8px);
+  border: 1px solid rgba(196, 160, 245, 0.1) !important;
+  border-radius: 12px;
+  background: linear-gradient(180deg, rgba(124, 77, 189, 0.07), rgba(124, 77, 189, 0.02));
+}
+html[data-progen-flow] [data-clip-kind] {
+  border-radius: 10px;
+  border-color: rgba(196, 160, 245, 0.22) !important;
+  background-color: #1d1430 !important;
+}
+html[data-progen-flow] [data-clip-kind][data-selected] {
+  border-color: #b48cf0 !important;
+  background-color: #2a1c42 !important;
+  box-shadow: 0 0 0 1px rgba(180, 140, 240, 0.35), 0 0 18px rgba(124, 77, 189, 0.35) !important;
+}
+html[data-progen-flow] [data-clip-kind='audio'] {
+  background-color: rgba(124, 77, 189, 0.16) !important;
+}
+html[data-progen-flow] [data-clip-kind='audio']::before {
+  content: '';
+  position: absolute;
+  inset: 22% 6px;
+  pointer-events: none;
+  opacity: 0.55;
+  background: repeating-linear-gradient(90deg, #c9a4f6 0 2px, transparent 2px 5px);
+  -webkit-mask: linear-gradient(180deg, transparent, #000 30%, #000 70%, transparent),
+    repeating-linear-gradient(90deg, #000 0 35px, rgba(0, 0, 0, 0.45) 35px 52px, #000 52px 80px);
+  mask: linear-gradient(180deg, transparent, #000 30%, #000 70%, transparent);
+  border-radius: 6px;
+}
+
+/* ---- motion: smooth, light; none when the reader asks for less */
+@media (prefers-reduced-motion: reduce) {
+  html[data-progen-flow] *,
+  html[data-progen-flow] *::before {
+    transition: none !important;
+    animation: none !important;
+  }
+}

@@ -118,6 +118,7 @@ export function AssetCardNode({
       />
       <div
         data-card-id={id}
+        data-card-frame=""
         className="group cursor-grab active:cursor-grabbing"
         style={{
           width: w,
@@ -130,7 +131,7 @@ export function AssetCardNode({
               ? '1px solid rgba(255, 255, 255, 0.10)'
               : '1px solid transparent',
           boxShadow: selected
-            ? '0 0 0 3px rgba(127,176,242,0.18)'
+            ? '0 0 0 3px rgb(var(--beat-graph-rgb)/0.18)'
             : hasOuterChrome && thumbnailUrl
               ? '0 14px 34px rgba(0,0,0,0.34)'
               : 'none',

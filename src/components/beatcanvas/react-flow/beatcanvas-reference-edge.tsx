@@ -22,7 +22,7 @@ export function BeatCanvasReferenceEdge(props: EdgeProps<BeatCanvasFlowEdge>) {
   const stroke =
     props.selected || isLineageEdge
       ? 'var(--beat-graph)'
-      : 'rgba(214, 222, 232, 0.78)';
+      : 'var(--beatcanvas-edge, rgba(214, 222, 232, 0.78))';
   const opacity =
     lineageRole === 'dimmed'
       ? 0.22
@@ -31,17 +31,22 @@ export function BeatCanvasReferenceEdge(props: EdgeProps<BeatCanvasFlowEdge>) {
         : 0.82;
 
   return (
-    <BaseEdge
-      id={props.id}
-      path={path}
-      interactionWidth={18}
-      style={{
-        stroke,
-        strokeWidth: props.selected || isLineageEdge ? 2.2 : 1.8,
-        strokeLinecap: 'round',
-        opacity,
-        transition: 'stroke 160ms ease, opacity 160ms ease',
-      }}
-    />
+    <>
+      <BaseEdge
+        id={props.id}
+        path={path}
+        interactionWidth={18}
+        style={{
+          stroke,
+          strokeWidth: props.selected || isLineageEdge ? 2.2 : 1.8,
+          strokeLinecap: 'round',
+          opacity,
+          transition: 'stroke 160ms ease, opacity 160ms ease',
+        }}
+      />
+      {/* End dots: hidden by default, shown (glowing) by the hosted proGen Flow theme. */}
+      <circle className="beatcanvas-edge-dot" cx={props.sourceX} cy={props.sourceY} r={3} style={{ opacity }} />
+      <circle className="beatcanvas-edge-dot" cx={props.targetX} cy={props.targetY} r={3} style={{ opacity }} />
+    </>
   );
 }

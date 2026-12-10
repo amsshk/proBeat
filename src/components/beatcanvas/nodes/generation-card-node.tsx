@@ -145,11 +145,11 @@ export function GenerationCardNode({
     cardMediaType === 'video' ? 'var(--beat-graph)' : 'var(--beat-accent)';
   const emptySlotBorder =
     cardMediaType === 'video'
-      ? 'rgba(127, 176, 242, 0.62)'
+      ? 'rgb(var(--beat-graph-rgb)/0.62)'
       : 'rgba(255, 122, 51, 0.62)';
   const emptySlotGlow =
     cardMediaType === 'video'
-      ? 'inset 0 0 0 1px rgba(127, 176, 242, 0.14), 0 0 22px rgba(127, 176, 242, 0.12)'
+      ? 'inset 0 0 0 1px rgb(var(--beat-graph-rgb)/0.14), 0 0 22px rgb(var(--beat-graph-rgb)/0.12)'
       : 'inset 0 0 0 1px rgba(255, 122, 51, 0.14), 0 0 22px rgba(255, 122, 51, 0.12)';
   const shapeCopy = getBeatCanvasNodeCopy();
   const isInsideGroup = Boolean(internalNode?.parentId);
@@ -299,6 +299,7 @@ export function GenerationCardNode({
           </div>
         ) : (
           <div
+            data-card-frame=""
             style={{
               width: '100%',
               height: '100%',
@@ -315,7 +316,7 @@ export function GenerationCardNode({
               overflow: 'hidden',
               position: 'relative',
               boxShadow: selected
-                ? '0 0 0 2px rgba(127,176,242,0.20), 0 16px 38px rgba(0,0,0,0.36)'
+                ? '0 0 0 2px rgb(var(--beat-graph-rgb)/0.20), 0 16px 38px rgba(0,0,0,0.36)'
                 : isEmptySlot
                   ? emptySlotGlow
                   : isInsideGroup
@@ -332,7 +333,7 @@ export function GenerationCardNode({
                   zIndex: 2,
                   borderRadius: 999,
                   background: 'var(--beat-graph-soft)',
-                  border: '1px solid rgba(127,176,242,0.28)',
+                  border: '1px solid rgb(var(--beat-graph-rgb)/0.28)',
                   color: 'var(--beat-graph)',
                   fontSize: 10,
                   fontWeight: 700,
@@ -356,14 +357,14 @@ export function GenerationCardNode({
                     readOnly
                     spellCheck={false}
                     value={latestOutputText}
-                    className="nodrag nopan nowheel min-h-0 flex-1 cursor-text resize-none overflow-y-auto border-0 bg-transparent p-0 text-[12px] leading-5 text-[var(--beat-text-2)] outline-none selection:bg-[rgba(127,176,242,0.28)] selection:text-[var(--beat-text-1)] focus-visible:ring-0"
+                    className="nodrag nopan nowheel min-h-0 flex-1 cursor-text resize-none overflow-y-auto border-0 bg-transparent p-0 text-[12px] leading-5 text-[var(--beat-text-2)] outline-none selection:bg-[rgb(var(--beat-graph-rgb)/0.28)] selection:text-[var(--beat-text-1)] focus-visible:ring-0"
                     onPointerDown={(event) => event.stopPropagation()}
                     onDoubleClick={(event) => event.stopPropagation()}
                   />
                 </div>
               ) : isAnalysis && analysisReportCount > 0 ? (
                 <div className="flex h-full flex-col items-center justify-center gap-3 px-6 text-center">
-                  <div className="grid size-12 place-items-center rounded-2xl border border-[rgba(127,176,242,0.28)] bg-[var(--beat-graph-soft)] text-[var(--beat-graph)] shadow-[0_10px_24px_rgba(0,0,0,0.24)]">
+                  <div className="grid size-12 place-items-center rounded-2xl border border-[rgb(var(--beat-graph-rgb)/0.28)] bg-[var(--beat-graph-soft)] text-[var(--beat-graph)] shadow-[0_10px_24px_rgba(0,0,0,0.24)]">
                     <ScanSearch className="size-6" aria-hidden="true" />
                   </div>
                   <div>
@@ -493,7 +494,7 @@ export function GenerationCardNode({
                   alignItems: 'center',
                   gap: 6,
                   borderRadius: 999,
-                  border: '1px solid rgba(127,176,242,0.28)',
+                  border: '1px solid rgb(var(--beat-graph-rgb)/0.28)',
                   background: 'var(--beatcanvas-panel)',
                   padding: '6px 9px',
                   color: 'var(--beat-graph)',
@@ -506,7 +507,7 @@ export function GenerationCardNode({
                     display: 'inline-block',
                     width: 11,
                     height: 11,
-                    border: '2px solid rgba(127,176,242,0.24)',
+                    border: '2px solid rgb(var(--beat-graph-rgb)/0.24)',
                     borderTopColor: 'var(--beat-graph)',
                     borderRadius: '50%',
                     animation: 'beatcanvas-spin 0.8s linear infinite',
@@ -561,7 +562,7 @@ export function GenerationCardNode({
                       : '1px solid rgba(255,255,255,0.12)',
                     background: 'var(--beat-surface)',
                     boxShadow: take.isPinned
-                      ? '0 0 0 2px rgba(127,176,242,0.22)'
+                      ? '0 0 0 2px rgb(var(--beat-graph-rgb)/0.22)'
                       : '0 6px 14px rgba(0,0,0,0.28)',
                     padding: 0,
                     cursor: take.url ? 'pointer' : 'default',
